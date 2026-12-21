@@ -1,3 +1,4 @@
+import { formats } from "./formats.js";
 import roster from "./dubai.json";
 export const cricket = {
   id: "dubai2025",
@@ -5,7 +6,7 @@ export const cricket = {
   subtitle: "Asia Cup  ·  26 Sep 2025",
   size: 11,
   roster,
-  points: (p) => p.runs + 25 * p.wickets + 8 * p.catches,
+  points: formats.cricket.points,
   explain: (p) =>
     p.runs +
     " runs · " +

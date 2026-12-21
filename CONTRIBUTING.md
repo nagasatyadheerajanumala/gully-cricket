@@ -4,7 +4,7 @@ Start with a fork and a branch. Run the local build in the README with Firebase 
 
 ## Add a sport
 
-Start with [the fictional football adapter](examples/football.js). Pick stable IDs, a lineup size, player facts, a pure points function and an explanation a fan can audit. Pass the adapter, selected IDs and captain ID into [evaluateLineup](src/sports/index.js). It returns null for incomplete or single-team lineups. The football example covers local scoring only. Today the roster screen, team picker and hosted contest are cricket-specific.
+Start with [the fictional football adapter](examples/football.js). Pick stable IDs, a lineup size, player facts, a pure points function and an explanation a fan can audit. Pass the adapter, selected IDs and captain ID into [evaluateLineup](src/sports/index.js). It returns null for incomplete or single-team lineups. Football and basketball have local practice rosters. Add a sport to src/sports/formats.js for hosted scoring and document its fields in operator/README.md. Replay timing and chat team selections remain cricket-specific.
 
 For a hosted competition, add independently enforced roster, eligibility and score checks in Firestore rules or a trusted scorer. Keep writes denied for every unrecognized contest. Historical results are public, so a replay challenge cannot establish predictive skill. A future live competition needs a server-enforced cutoff before play and a trusted results feed.
 

@@ -1,3 +1,4 @@
+import { analyst } from "./analyst/panel.js";
 import { balls } from "./balls.js";
 import { chatter } from "./banter.js";
 const fans = [
@@ -87,7 +88,7 @@ export function watchReplay() {
   host.style = "position:fixed;inset:0;z-index:2147483647";
   const root = host.attachShadow({ mode: "open" });
   root.innerHTML = `<style>
- *{box-sizing:border-box}section{background:#101419;color:#f7f8fa;height:100%;display:flex;flex-direction:column;font:14px/1.4 system-ui;--mint:#acf87e;--muted:#a7b1c0}
+ *{box-sizing:border-box}[hidden]{display:none!important}section{background:#101419;color:#f7f8fa;height:100%;display:flex;flex-direction:column;font:14px/1.4 system-ui;--mint:#acf87e;--muted:#a7b1c0}
  header,footer{padding:12px 14px;background:#171d25}
  nav,aside,form{display:flex;align-items:center;gap:7px}
  aside{justify-content:space-between}
@@ -115,7 +116,7 @@ export function watchReplay() {
  <aside id="match"><small id="stage"></small><time id="status"></time></aside>
  <aside><nav><span id="score"></span><small id="over"></small></nav><span id="detail"></span></aside>
  <aside><span id="pair"></span><small>IND v SL</small></aside></header>
- <div id="feed" aria-label="Simulated match chat" tabindex="0"></div><button id="catch" hidden>Latest ↓</button>
+ <div id="analyst"></div><div id="feed" aria-label="Simulated match chat" tabindex="0"></div><button id="catch" hidden>Latest ↓</button>
  <footer><nav><button id="team" title="Switch your team"></button><button>🔥</button><button>😂</button><button>👏</button><button>6️⃣</button><small>Only here</small></nav>
  <form><input maxlength="200" aria-label="Local message" placeholder="Join the banter…"><button>Send</button></form></footer></section>`;
   const $ = (s) => root.querySelector(s),
@@ -127,6 +128,7 @@ export function watchReplay() {
     last,
     closed = false,
     following = true;
+  const syncAnalysis = analyst($("#analyst"));
   const chats = [...messages];
   const latest = () => {
     following = true;
@@ -224,9 +226,16 @@ export function watchReplay() {
   };
   for (const b of root.querySelectorAll("footer nav button:not(#team)"))
     b.onclick = () => send(b.textContent);
+  function detach() {
+    if (host.isConnected) syncAnalysis.away();
+    host.remove();
+  }
+  window.addEventListener("pagehide", () => {
+    if (host.isConnected) syncAnalysis.away();
+  });
   $("#exit").onclick = () => {
     closed = true;
-    host.remove();
+    detach();
   };
   async function poll() {
     try {
@@ -236,20 +245,30 @@ export function watchReplay() {
       });
       const state = await chrome.tabs.sendMessage(tab.id, "gully-clock");
       if (!state || closed || !document.querySelector("#chat").hidden) {
-        host.remove();
+        detach();
         return;
       }
+
       if (!host.isConnected) {
         document.body.append(host);
         latest();
       }
+
+      for (const part of root.querySelectorAll(
+        "#match, #match ~ aside, #analyst, #feed, footer",
+      ))
+        part.hidden = !!state.waiting;
       if (state.waiting) {
+        $("#match").hidden = false;
+        $("#stage").textContent = "";
         $("#status").textContent = "Waiting for match";
+        $("#catch").hidden = true;
         return;
       }
       const jump = Math.abs(time - state.time) > 2;
       if (jump) cancel();
       time = state.time;
+      syncAnalysis(time);
       const scores = scoreboard(time);
       ["score", "over", "pair", "detail", "stage"].forEach(
         (id, i) => ($("#" + id).textContent = scores[i]),
@@ -258,7 +277,7 @@ export function watchReplay() {
         (state.paused ? "Ⅱ Paused" : "● Synced") + "  " + clock(time);
       draw(jump);
     } catch {
-      host.remove();
+      detach();
     } finally {
       if (!closed) setTimeout(poll, host.isConnected ? 300 : 1000);
     }

@@ -910,3 +910,27 @@ summary {
 .by {
   flex-wrap: wrap;
 }
+.roster {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin: 10px 0;
+}
+.roster button {
+  margin: 0;
+  color: white;
+  background: #0d2426;
+  font-size: 12px;
+}
+.roster button[aria-pressed="true"] {
+  color: #11251a;
+  background: #c5f663;
+}
+#lens .actions select {
+  flex: 1;
+  font-size: 13px;
+  padding: 5px;
+}
+#sport {
+  margin-top: 10px;
+}

@@ -10,13 +10,31 @@ import {
   setDoc,
 } from "firebase/firestore";
 import { cricket, evaluateLineup } from "./sports/index.js";
-export function league(account, sport = cricket) {
+import { fiveASide } from "../examples/football.js";
+import { basketball } from "../examples/basketball.js";
+export function league(account) {
+  const selector = document.getElementById("sport");
+  const switchSport = () =>
+    mount(account, [cricket, fiveASide, basketball][selector.selectedIndex]);
+  selector.onchange = switchSport;
+  switchSport();
+}
+function mount(account, sport) {
   const $ = (id) => document.getElementById(id);
   const block = (tag, text) => {
     const n = document.createElement(tag);
     n.textContent = text;
     return n;
   };
+  $("squad").replaceChildren();
+  $("hosted").hidden = sport !== cricket;
+  $("rulesText").textContent =
+    "Pick " +
+    sport.size +
+    " from both teams. Captain scores double. " +
+    (sport === cricket
+      ? "Historical results ahead."
+      : "Local practice with fictional stats.");
   const key = "draft." + sport.id;
   let { picks, captain } = JSON.parse(
     localStorage.getItem(key) || '{"picks":[],"captain":""}',
@@ -55,12 +73,12 @@ export function league(account, sport = cricket) {
         block(
           "p",
           swing
-            ? "Same XI with " +
+            ? "Same team with " +
                 best.name +
                 " as captain would have earned " +
                 swing +
                 " extra points."
-            : "Your captain earned the most points in your XI.",
+            : "Your captain earned the most points in your team.",
         ),
       );
       for (const { player, points } of score.breakdown) {

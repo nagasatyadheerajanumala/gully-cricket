@@ -383,6 +383,7 @@ function render() {
         article.append(button);
       }
     } else article.append(element("div", m.body));
+    translation(article, m.body);
     match.decorate(article, m);
     items.push(article);
   }
@@ -481,3 +482,10 @@ import { digest } from "./lens.js";
 $("lens").ontoggle = () => {
   if ($("lens").open) render();
 };
+import { analyst } from "./analyst/panel.js";
+analyst($("studio"), true);
+
+import { languagesMenu, translation } from "./translate.js";
+import { liveClub } from "./live.js";
+languagesMenu(render);
+liveClub(account);

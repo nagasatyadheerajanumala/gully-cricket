@@ -154,6 +154,7 @@
           <button id="tryDemo">
             ▶ Play the final over <span>IND v SL · Demo</span>
           </button>
+          <div id="studio"></div>
           <details id="fanPanel" class="club">
             <summary id="fanLabel">Fan profile</summary>
             <form id="credentials">
@@ -223,10 +224,15 @@
             <p id="fanStatus" role="status"></p>
           </details>
           <details id="league" class="club">
-            <summary>Pick your XI · Leaderboard</summary>
+            <summary>Fantasy · Pick a team</summary>
+            <select id="sport" aria-label="Fantasy sport">
+              <option>Cricket</option>
+              <option>Football</option>
+              <option>Basketball</option>
+            </select>
             <p id="date"></p>
             <h2 id="fixture"></h2>
-            <p>
+            <p id="rulesText">
               Pick 11 from both teams. This match has finished. Scores and
               standings reveal results.
             </p>
@@ -240,16 +246,37 @@
             <p id="draftHint"></p>
             <button id="showScore">Reveal points</button>
             <div id="breakdown"></div>
-            <p>
-              One permanent public entry per account. Your handle, XI, captain
-              and total will be visible. No prizes or wagers.
-            </p>
-            <div class="actions">
-              <button id="publishXI">Publish &amp; lock XI</button
-              ><button id="refreshBoard" class="ghost">Leaderboard</button>
+            <div id="hosted">
+              <p>
+                One permanent public entry per account. Your handle, XI, captain
+                and total will be visible. No prizes or wagers.
+              </p>
+              <div class="actions">
+                <button id="publishXI">Publish &amp; lock XI</button
+                ><button id="refreshBoard" class="ghost">Leaderboard</button>
+              </div>
+              <p id="leagueStatus" role="status"></p>
+              <div id="rankings"></div>
             </div>
-            <p id="leagueStatus" role="status"></p>
-            <div id="rankings"></div>
+          </details>
+          <details class="club" id="liveClub">
+            <summary>Live fantasy · Join by code</summary>
+            <p>
+              Enter a code from a competition host. Live points can reveal
+              results ahead of your broadcast.
+            </p>
+            <form id="openContest">
+              <input
+                id="contestId"
+                aria-label="Contest code"
+                pattern="[a-z0-9_]{3,48}"
+                required
+                placeholder="Contest code"
+              /><button>Connect</button>
+            </form>
+            <p id="contestNotice" role="status"></p>
+            <div id="liveDraft"></div>
+            <div id="liveRanks"></div>
           </details>
           <div id="recent"></div>
           <div id="ticket" hidden>
@@ -350,7 +377,17 @@
             ><button data-view="wrap">Recap</button>
           </nav>
           <details id="lens">
-            <summary>Catch up · local AI</summary>
+            <summary>Catch up &amp; translate · local AI</summary>
+            <p>
+              Translate individual posts locally. Your browser may download
+              language packs.
+            </p>
+            <div class="actions">
+              <select id="fromLang" aria-label="Original language"></select
+              ><select id="toLang" aria-label="Translation language">
+                <option value="">Translation off</option>
+              </select>
+            </div>
             <div id="digest"></div>
           </details>
           <div id="feed" role="log" aria-label="Messages"></div>

@@ -23,3 +23,5 @@ Support https://github.com/nagasatyadheerajanumala/gully-cricket/issues
 The packaged YouTube content script reads player timing, ad and pause state locally for the single supported highlights URL. Open https://www.youtube.com/watch?v=zryGpo3FQZY directly and click Gully to see a simulated crowd. Replies here stay in memory.
 
 Development branch additions require email/password sign-in for handles and leaderboard publishing. Email goes to Firebase Auth. Public identity badges and locked contest lineups are stored in Firestore. Guest chat remains available. Catch up performs topic classification on device.
+
+Ask Gully uses playback-limited facts for a single replay. Optional browser AI selects evidence, and browser translation processes selected posts. Recap and language preferences stay local. Hosted contest entries include account, handle, picks, captain and timestamp. Top handles and scores are visible to participating members with the code.

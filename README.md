@@ -1,10 +1,22 @@
 # Gully Cricket
 
-**A second screen for cricket fans.** Follow a match in your browser, catch up on the conversation after an over, and build a combined XI from both teams.
+**Can you explain a chase without spoiling the next delivery?** Gully pairs a Chrome side panel with a cricket analyst, personal highlight recaps and fan chat.
 
-> Development branch · The new account, AI and fantasy features are untested and have not been deployed. The hosted link below runs the earlier release.
+> Development branch · Unverified and not deployed. The published site still runs an earlier version.
 
-[Model card](MODEL_CARD.md) · [Scoring engine](src/sports/index.js) · [Database rules](firestore.rules) · [Add a sport](CONTRIBUTING.md)
+[Walk through the analyst](ANALYST.md) · [Read the model card](MODEL_CARD.md) · [Host a competition](operator/README.md) · [Contribute a sport](CONTRIBUTING.md)
+
+## Start with the final over
+
+Open **Ask Gully** in the lobby and choose **Final over**. Ask how the chase changed, compare a dot with a boundary, or open **My recap** to catch up from a bookmark. The same panel can follow the supported YouTube replay. This demo uses a real scorecard and original simulated fans.
+
+| Feature | Engineering approach |
+| --- | --- |
+| [Ask Gully](src/analyst/local.js) | Optional on-device language model selects computed evidence. Every card links to a replay checkpoint. |
+| [Personal recaps](src/analyst/engine.js) | Device-local bookmarks, team and player preferences, three or six ranked clips and a copyable summary. |
+| [Multilingual banter](src/translate.js) | Choose a source and target language under Catch up & translate, then translate a visible post on demand. |
+| [Live competitions](operator/publish.mjs) | A separate trusted publisher scores immutable team entries from authorized cumulative snapshots. No live feed is connected. |
+| [Sports formats](src/sports/formats.js) | Cricket, football and basketball scoring. Football and basketball practice rosters are fictional. Video synchronization remains cricket-specific. |
 
 ## Three engineering decisions
 

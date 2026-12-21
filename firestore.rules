@@ -27,6 +27,23 @@ service cloud.firestore {
     allow create: if member() && request.auth.uid == uid && valid(request.resource.data);
     allow update: if member() && request.auth.uid == uid && request.resource.data.handle == resource.data.handle && valid(request.resource.data);
   }
+  match /live/{contest} {
+    allow get: if member();
+    match /entries/{uid} {
+      function eligible(d) {
+        let matchData = get(/databases/$(database)/documents/live/$(contest)).data;
+        return request.time < matchData.lock && !matchData.final
+          && d.keys().hasOnly(['handle','picks','captain','at'])
+          && d.at == request.time && d.handle == get(me()).data.handle
+          && d.picks is list && d.picks.size() == matchData.size
+          && d.picks.toSet().size() == matchData.size && d.picks.hasOnly(matchData.ids)
+          && d.picks.hasAny(matchData.first) && d.picks.hasAny(matchData.second)
+          && d.captain in d.picks;
+      }
+      allow get: if member() && request.auth.uid == uid;
+      allow create: if member() && request.auth.uid == uid && eligible(request.resource.data);
+    }
+  }
   match /contests/dubai2025/entries/{uid} {
     function correct(d){
       let scores = {'p0': 61, 'p1': 20, 'p2': 12, 'p3': 49, 'p4': 47, 'p5': 27, 'p6': 29, 'p7': 25, 'p8': 25, 'p9': 33, 'p10': 25, 'p11': 107, 'p12': 0, 'p13': 58, 'p14': 38, 'p15': 11, 'p16': 47, 'p17': 2, 'p18': 25, 'p19': 33, 'p20': 33, 'p21': 0};
