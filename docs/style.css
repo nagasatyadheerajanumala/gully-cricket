@@ -520,3 +520,313 @@ dialog canvas {
     padding-inline: 7px;
   }
 }
+#tryDemo {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f99e79;
+  font-size: 14px;
+  margin: 0 0 10px;
+  gap: 5px;
+}
+#tryDemo span {
+  font-size: 11px;
+}
+#recent,
+#views,
+.matchActions,
+#pulse,
+#demoControls,
+.fan {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#recent {
+  overflow: auto;
+  margin-bottom: 8px;
+}
+#recent button,
+.matchActions button,
+.fan button,
+#sync,
+#demoControls button {
+  font-size: 12px;
+  padding: 7px 9px;
+  color: #c6edca;
+  background: #203e39;
+  white-space: nowrap;
+}
+details {
+  font-size: 13px;
+  color: #c4d5cd;
+  margin-top: 10px;
+}
+summary {
+  cursor: pointer;
+}
+#views {
+  padding: 4px 0 10px;
+  gap: 2px;
+  border-bottom: 1px solid #34534c;
+}
+#views button {
+  background: none;
+  color: #b5ceca;
+  font-size: 13px;
+  flex: 1;
+  padding: 9px 0;
+}
+#views [aria-pressed="true"] {
+  background: #c5f663;
+  color: #102426;
+}
+.matchActions {
+  margin-top: 6px;
+}
+.matchActions .cheer {
+  color: #ffae92;
+}
+.fan {
+  font-size: 13px;
+  margin-top: 6px;
+}
+.favourite {
+  border-left: 3px solid #c5f663;
+  padding-left: 8px;
+}
+#pulse {
+  font-size: 12px;
+  margin-bottom: 6px;
+  justify-content: space-between;
+}
+#volume {
+  border-bottom: 3px solid #28534c;
+  padding: 4px;
+  background: linear-gradient(
+    to right,
+    #426b4b var(--loud),
+    transparent var(--loud)
+  );
+}
+#roar {
+  font-weight: 900;
+  color: #ffad8a;
+  letter-spacing: 1px;
+}
+#syncStatus {
+  font-size: 12px;
+  color: #ffc4a2;
+}
+#sync[aria-pressed="true"] {
+  color: #ffad8a;
+}
+#demoControls {
+  justify-content: space-between;
+  margin: 8px 0;
+}
+#miniScore {
+  white-space: pre-line;
+  font-size: 13px;
+  font-weight: 700;
+}
+#demoControls #nextBall {
+  background: #ffac82;
+  color: #12201b;
+}
+.demo .headline,
+.demo #chat .delay span,
+.demo #delay,
+.demo header {
+  display: none;
+}
+.demo #chat .delay {
+  margin: 0;
+  justify-content: flex-end;
+}
+.demo #invite {
+  font-size: 12px;
+  background: transparent;
+  color: #b6cdc8;
+  text-decoration: underline;
+  padding: 0;
+}
+#broadcast {
+  position: relative;
+  padding: 9% 8%;
+}
+#broadcast h1 {
+  font-size: clamp(36px, 5vw, 68px);
+  margin: 24px 0 12px;
+}
+#broadcast h2 {
+  font-size: 28px;
+}
+#balls {
+  display: flex;
+  gap: 9px;
+  margin: 22px 0;
+}
+#balls b {
+  display: grid;
+  place-items: center;
+  background: #24544c;
+  color: #fbffd9;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+#broadcast p {
+  font-size: 18px;
+  max-width: 420px;
+  color: #e4f6eb;
+}
+.summary {
+  padding: 18px;
+  background: #245047;
+  border-radius: 15px;
+  margin-top: 14px;
+}
+.summary button {
+  margin-top: 14px;
+  font-size: 14px;
+}
+#title {
+  overflow-wrap: anywhere;
+}
+#chat {
+  min-height: 420px;
+}
+#chat .bar {
+  flex-shrink: 0;
+}
+#feed {
+  min-height: 75px;
+}
+@media (max-height: 720px) {
+  #broadcast {
+    padding-top: 5%;
+  }
+  #broadcast h1 {
+    margin: 10px 0;
+    font-size: 38px;
+  }
+  #balls {
+    margin: 10px 0;
+  }
+  #broadcast p {
+    font-size: 15px;
+  }
+}
+@media (max-height: 540px) {
+  #chat {
+    min-height: 315px;
+  }
+  #pulse,
+  #views {
+    margin: 0;
+    padding: 0;
+  }
+  #chat .delay {
+    margin: 2px 0;
+  }
+  .demo #invite {
+    display: none;
+  }
+  #chat .bar small {
+    font-size: 9px;
+  }
+  #chat h2 {
+    font-size: 15px;
+  }
+}
+#audio {
+  background: transparent;
+  color: #d3e4de;
+  padding: 6px 2px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+#audio[aria-pressed="true"] {
+  color: #c5f663;
+}
+#smallLine {
+  display: none;
+}
+#volume {
+  font-size: 11px;
+}
+#pulse {
+  gap: 4px;
+}
+#roar {
+  color: #ffc396;
+  font-size: 14px;
+  letter-spacing: 0;
+}
+#broadcast {
+  background: linear-gradient(#133c39 70%, transparent);
+  padding-bottom: 30px;
+}
+#balls b {
+  box-shadow: 0 0 0 1px #85bd9044;
+}
+@media (max-width: 839px) {
+  .demo #smallLine {
+    display: block;
+    font-size: 13px;
+    color: #c9ebc7;
+    margin-bottom: 5px;
+  }
+}
+@media (max-width: 360px) {
+  #volume {
+    font-size: 10px;
+  }
+  #sync,
+  #audio {
+    font-size: 11px;
+    padding: 4px;
+  }
+  #roar {
+    font-size: 11px;
+  }
+}
+#watch {
+  display: none;
+}
+@media (min-width: 840px) and (min-height: 690px) {
+  #watch {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+  }
+  #watch a,
+  #watch button {
+    margin: 0;
+    padding: 10px 15px;
+    border-radius: 12px;
+    font-size: 14px;
+    text-decoration: none;
+    font-weight: 700;
+  }
+  #watch a {
+    background: #264b44;
+    color: #efffed;
+  }
+  #watch #popHelp {
+    font-size: 13px;
+    margin: 0;
+    width: 100%;
+  }
+  .headline {
+    padding-top: 6%;
+  }
+  .headline h1 {
+    font-size: clamp(42px, 5vw, 68px);
+    margin: 20px 0;
+  }
+}

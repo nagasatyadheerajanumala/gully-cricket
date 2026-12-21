@@ -53,7 +53,7 @@ function drawCard(message, title, url) {
   }
   line("gully cricket", 104, 54, "#c5f663");
   line(title, 221, 42);
-  line("MY CALL", 303, 29, "#ffac93");
+  line(message.memory ? "MY RECAP" : "MY CALL", 303, 29, "#ffac93");
   const text = message.body.slice(marker.length);
   const segments = Array.from(
     new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text),
@@ -90,17 +90,27 @@ export function share(room, title, message) {
   const url = standURL(room),
     card = $("card"),
     qr = $("qr");
-  $("shareTitle").textContent = message ? "Share your call" : title;
+  $("shareTitle").textContent = message
+    ? message.memory
+      ? "Share my recap"
+      : "Share your call"
+    : title;
   $("feedback").textContent = "";
   $("link").value = url;
   $("shareHelp").textContent = message
     ? "Your card includes your nickname, call, post time and a public stand invite. Results aren’t verified."
     : "Scan or send this link. Friends can join this public stand from any phone.";
+  if (room === "demo")
+    $("shareHelp").textContent =
+      "Simulated match. This link starts a new demo.";
+  else if (message?.memory)
+    $("shareHelp").textContent =
+      "Includes your nickname, recent activity, a personal highlight and the public room invite.";
   card.hidden = $("save").hidden = !message;
   qr.hidden = !!message;
   let file;
   if (message) {
-    drawCard(message, title, url);
+    drawCard(message, room === "demo" ? "DEMO · " + title : title, url);
     const data = card.toDataURL("image/png");
     $("save").href = data;
     file = new File(

@@ -3,9 +3,22 @@ service cloud.firestore {
  match /databases/{database}/documents {
   function signed() { return request.auth != null && !exists(/databases/$(database)/documents/bans/$(request.auth.uid)); }
   function roomOK(room) {
-    return room.matches('([A-Z]{2,4})-([A-Z]{2,4})-(global|analysis|banter|telugu)');
+    return room.matches('([A-Z]{2,4})-([A-Z]{2,4})-(global|analysis|banter|telugu|hindi|tamil|bengali|urdu|sinhala|kannada|malayalam|marathi)(-[a-z0-9]{1,16})?');
   }
   function line(x,n) {return x is string && x.size() <= n && x.matches('.*\\S.*');}
+  match /fans/{fan}/cheers/{key} {
+    function voted(d) {
+      let path = /databases/$(database)/documents/rooms/$(d.room)/messages/$(d.post);
+      return key == d.room + '_' + d.post + '_' + request.auth.uid
+        && get(path).data.uid == fan
+        && getAfter(path).data.votes == get(path).data.get('votes',0) + 1;
+    }
+    allow list: if signed();
+    allow create: if signed() && request.auth.uid != fan
+      && request.resource.data.keys().hasOnly(['at','room','post'])
+      && request.resource.data.at == request.time && roomOK(request.resource.data.room)
+      && request.resource.data.post.matches('[a-zA-Z0-9]{20}') && voted(request.resource.data);
+  }
   match /limits/{uid} {
     allow create, update: if signed() && uid == request.auth.uid
       && request.resource.data.keys().hasOnly(['at','room','id'])
@@ -21,11 +34,21 @@ service cloud.firestore {
     }
     allow list: if signed() && request.query.limit <= 100;
     allow create: if signed() && roomOK(room)
-      && request.resource.data.keys().hasOnly(['uid','nick','body','at'])
+      && request.resource.data.keys().hasOnly(['uid','nick','body','at','callAt'])
       && request.resource.data.uid == request.auth.uid
       && request.resource.data.at == request.time
       && line(request.resource.data.nick,20) && line(request.resource.data.body,240)
+      && (!('callAt' in request.resource.data) || (request.resource.data.callAt == request.time && request.resource.data.body.matches('🏏 My call: .+')))
       && limited();
+    function newCheer() {
+      let fan = resource.data.uid;
+      let key = room + '_' + id + '_' + request.auth.uid;
+      let path = /databases/$(database)/documents/fans/$(fan)/cheers/$(key);
+      return !exists(path) && getAfter(path).data.at == request.time;
+    }
+    allow update: if signed() && request.auth.uid != resource.data.uid
+      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['votes'])
+      && request.resource.data.votes == resource.data.get('votes',0) + 1 && newCheer();
     match /reports/{uid} {
       allow create: if signed() && uid == request.auth.uid
         && exists(/databases/$(database)/documents/rooms/$(room)/messages/$(id))

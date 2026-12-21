@@ -118,6 +118,13 @@
             />
           </svg>
         </div>
+        <div id="broadcast" hidden>
+          <small>FICTIONAL T20 · FINAL OVER</small>
+          <h1>IND <em id="runs"></em></h1>
+          <h2 id="target"></h2>
+          <div id="balls"></div>
+          <p id="commentary"></p>
+        </div>
         <div class="headline">
           <small>GULLY CRICKET &nbsp; / &nbsp; FAN STANDS</small>
           <h1 id="headline">Same match.<br /><em>Same stand.</em></h1>
@@ -125,6 +132,15 @@
             Bring your mates. Call the next ball. Keep the banter going while
             you watch.
           </p>
+          <div id="watch">
+            <a
+              href="https://www.willow.tv/cricket-match/live-scores"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Open Willow ↗</a
+            ><button id="pop">Pop out chat</button>
+            <p id="popHelp"></p>
+          </div>
         </div>
       </div>
       <div class="panel">
@@ -135,6 +151,10 @@
           ><a href="privacy.html" target="_blank" rel="noopener">Privacy</a>
         </header>
         <section id="lobby">
+          <button id="tryDemo">
+            ▶ Play the final over <span>IND v SL · Demo</span>
+          </button>
+          <div id="recent"></div>
           <div id="ticket" hidden>
             <small>YOUR STAND</small>
             <h2 id="match"></h2>
@@ -153,9 +173,28 @@
                   <option value="global">Global · All fans</option>
                   <option value="banter">Banter</option>
                   <option value="analysis">Analysis</option>
-                  <option value="telugu">Telugu</option>
+                  <option value="telugu">తెలుగు · Telugu</option>
+                  <option value="hindi">हिन्दी · Hindi</option>
+                  <option value="tamil">தமிழ் · Tamil</option>
+                  <option value="bengali">বাংলা · Bengali</option>
+                  <option value="urdu">اردو · Urdu</option>
+                  <option value="sinhala">සිංහල · Sinhala</option>
+                  <option value="kannada">ಕನ್ನಡ · Kannada</option>
+                  <option value="malayalam">മലയാളം · Malayalam</option>
+                  <option value="marathi">मराठी · Marathi</option>
                 </select></label
               >
+              <details>
+                <summary>Play with your regulars</summary>
+                <label
+                  >Public crew name<input
+                    id="crew"
+                    placeholder="e.g. DallasXI"
+                    maxlength="16"
+                    pattern="[a-zA-Z0-9]{0,16}"
+                /></label>
+                <p>Use the same name across matches. Anyone can join.</p>
+              </details>
             </div>
             <label
               >Nickname<input
@@ -190,6 +229,29 @@
             ><span>Chat delay</span
             ><select id="delay" aria-label="Delay incoming chat"></select>
           </div>
+          <div id="syncStatus" role="status"></div>
+          <div id="demoControls" hidden>
+            <div id="miniScore"></div>
+            <button id="pauseDemo">Pause</button
+            ><button id="nextBall">Next ball →</button>
+          </div>
+          <div id="smallLine"></div>
+          <div id="pulse">
+            <span id="volume"></span><span id="roar"></span
+            ><button
+              id="audio"
+              aria-pressed="false"
+              title="Toggle synthesized crowd sound"
+            >
+              Sound off</button
+            ><button id="sync" hidden>Sync Willow</button>
+          </div>
+          <nav id="views" aria-label="Stand views">
+            <button data-view="chat">Chat</button
+            ><button data-view="battle">Battle</button
+            ><button data-view="calls">Receipts</button
+            ><button data-view="wrap">Recap</button>
+          </nav>
           <div id="feed" role="log" aria-label="Messages"></div>
           <div id="notice" role="status"></div>
           <div id="quick">

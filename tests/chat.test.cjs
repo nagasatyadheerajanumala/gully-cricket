@@ -37,6 +37,26 @@ test("Firestore enforces identity, length, throttle and limited reads", async (t
   await assertFails(write(uid, "x".repeat(241)));
   await assertSucceeds(write(uid, "hello"));
   await assertFails(write(uid, "too fast"));
+  const posted = (await getDocs(query(messages, limit(100)))).docs.find(
+    (x) => x.data().uid === uid,
+  );
+  const voter = uid + "v";
+  async function cheer(actor, amount) {
+    const db = env.authenticatedContext(actor).firestore();
+    const batch = writeBatch(db);
+    batch.update(doc(db, "rooms", room, "messages", posted.id), {
+      votes: require("firebase/firestore").increment(amount),
+    });
+    batch.set(
+      doc(db, "fans", uid, "cheers", room + "_" + posted.id + "_" + actor),
+      { at: serverTimestamp(), room, post: posted.id },
+    );
+    return batch.commit();
+  }
+  await assertFails(cheer(uid, 1));
+  await assertFails(cheer(voter, 3));
+  await assertSucceeds(cheer(voter, 1));
+  await assertFails(cheer(voter, 1));
   await assertFails(getDocs(messages));
   await assertFails(
     getDocs(
@@ -110,6 +130,7 @@ test("extension and mobile support invites, spoiler delay, replies, prediction c
   for (const p of [a, b]) {
     p.setDefaultTimeout(10000);
     p.on("pageerror", (e) => console.log(e.message));
+    if (p === a) await p.selectOption("#b", "AUS");
     if (p === b) {
       await b.selectOption("#a", "AUS");
       await b.selectOption("#b", "IND");
@@ -125,6 +146,19 @@ test("extension and mobile support invites, spoiler delay, replies, prediction c
   await b.getByText(msg).waitFor();
   assert.equal(await a.getByText(msg).count(), 0);
   await a.getByText(msg).waitFor();
+  await a.locator("article").filter({ hasText: msg }).locator(".cheer").click();
+  await b
+    .locator("article")
+    .filter({ hasText: msg })
+    .getByText("♡ 1", { exact: true })
+    .waitFor();
+  await b
+    .locator("article")
+    .filter({ hasText: msg })
+    .locator(".matchActions button")
+    .last()
+    .click();
+  await b.getByText("1 career cheers", { exact: true }).waitFor();
   await a.click("#invite");
   const url = new URL(await a.inputValue("#link"));
   assert.equal(url.hash, "#AUS-IND-global");
@@ -191,4 +225,64 @@ test("extension and mobile support invites, spoiler delay, replies, prediction c
     .locator(".shareCall")
     .click();
   assert.equal(await decode(a, "#card"), url.href);
+});
+test("Willow clock distinguishes live, growing and static video ranges", async () => {
+  const { lag, playerClock } = await import("../src/sync.js");
+  assert.equal(lag(null), null);
+  assert.equal(lag({ live: true, time: 80.5, edge: 100 }), 20);
+  assert.equal(lag({ live: false, time: 80, edge: 100 }, { edge: 100 }), null);
+  assert.equal(lag({ live: false, time: 80, edge: 100 }, { edge: 98 }), 20);
+  const fake = {
+    readyState: 4,
+    currentTime: 96,
+    paused: true,
+    seekable: { length: 1, start: () => 10, end: () => 105 },
+    getBoundingClientRect: () => ({ width: 400 }),
+    duration: Infinity,
+  };
+  global.document = { querySelectorAll: () => [fake] };
+  try {
+    assert.equal(playerClock().stalled, true);
+    fake.paused = false;
+    assert.equal(lag(playerClock()), 9);
+  } finally {
+    delete global.document;
+  }
+});
+test("standalone final over, simulated fans, cross-view voting and personalized recap", async (t) => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const p = await browser.newPage({ viewport: { width: 375, height: 740 } });
+  p.setDefaultTimeout(6000);
+  const errors = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  await p.goto(
+    require("node:url").pathToFileURL(path.resolve("preview/index.html")).href +
+      "#demo",
+  );
+  await p.click("#pauseDemo");
+  await p.click("[data-view=battle]");
+  await p.click(".cheer");
+  await p.getByText("♥ 3", { exact: true }).waitFor();
+  await p.click("#call");
+  await p.fill("#body", "A six at the death");
+  await p.click("#send button");
+  for (let i = 0; i < 6; i++) await p.click("#nextBall");
+  await p.locator(".summary").waitFor();
+  await p.getByText("A six at the death", { exact: true }).waitFor();
+  await p.click(".summary button");
+  assert.equal(
+    await decode(p, "#card"),
+    "https://nagasatyadheerajanumala.github.io/gully-cricket/#demo",
+  );
+  await p.click("#close");
+  await p.click("#nextBall");
+  assert.equal(
+    await p
+      .locator("#miniScore")
+      .innerText()
+      .then((x) => x.includes("164/5")),
+    true,
+  );
+  assert.deepEqual(errors, []);
 });

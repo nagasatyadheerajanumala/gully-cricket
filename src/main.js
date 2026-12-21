@@ -1,3 +1,5 @@
+import { matchday } from "./matchday.js";
+import { stamp } from "./over.js";
 import { share, marker } from "./share.js";
 import { initializeApp } from "firebase/app";
 import {
@@ -20,12 +22,21 @@ import {
   setDoc,
 } from "firebase/firestore";
 const $ = (id) => document.getElementById(id);
+$("pop").onclick = () => {
+  const target = $("chat").hidden
+    ? location.href
+    : location.href.split("#")[0] + "#" + room;
+  const win = window.open(target, "gully-stand", "popup,width=405,height=810");
+  $("popHelp").textContent = win
+    ? "Join in the small window and place it beside Willow."
+    : "Allow pop-ups to open the compact stand.";
+};
 const teams =
   "IND AUS AFG BAN ENG IRE NZ PAK SA SL WI ZIM USA NEP NED SCO UAE CAN NAM OMA ITA CSK DC GT KKR LSG MI PBKS RCB RR SRH".split(
     " ",
   );
 for (const t of teams) for (const id of ["a", "b"]) $(id).add(new Option(t, t));
-$("b").value = "AUS";
+$("b").value = "SL";
 for (const n of [0, 5, 10, 15, 20, 30, 45, 60, 90, 120])
   $("delay").add(new Option(n ? n + " sec" : "Off", n));
 for (const id of ["a", "b", "stand", "nick", "delay"])
@@ -43,23 +54,25 @@ $("preDelay").onchange = () => {
   localStorage.delay = $("delay").value;
 };
 function loadInvite() {
-  const [a, b, stand, ...rest] = location.hash.slice(1).split("-");
+  const [a, b, stand, crew = "", ...rest] = location.hash.slice(1).split("-");
   const valid =
     teams.includes(a) &&
     teams.includes(b) &&
     a !== b &&
     !rest.length &&
+    /^[a-z0-9]{0,16}$/.test(crew) &&
     Array.from($("stand").options).some((opt) => opt.value === stand);
+  $("crew").value = valid ? crew : "";
   $("settings").hidden = valid;
   $("ticket").hidden = !valid;
   if (valid) {
     $("a").value = a;
     $("b").value = b;
     $("stand").value = stand;
-    $("match").textContent = a + " v " + b;
+    $("match").textContent = a + " v " + b + (crew ? " · " + crew : "");
     $("standname").textContent =
       $("stand").selectedOptions[0].text + " · Public stand";
-  } else if (location.hash)
+  } else if (location.hash && location.hash !== "#demo")
     $("error").textContent = "That invite is incomplete. Pick a stand below.";
 }
 loadInvite();
@@ -70,7 +83,10 @@ $("edit").onclick = () => {
 window.addEventListener("hashchange", () => {
   reset();
   loadInvite();
+  if (location.hash === "#demo") demo();
 });
+let preview = false;
+const match = matchday(render);
 let calling = false,
   activeNick;
 function setCalling(value) {
@@ -87,7 +103,8 @@ $("call").onclick = () => {
   setCalling(!calling);
   $("body").focus();
 };
-$("invite").onclick = () => share(room, $("title").textContent);
+$("invite").onclick = () =>
+  share(preview ? "demo" : room, $("title").textContent);
 const muted = new Set(JSON.parse(localStorage.muted || "[]"));
 let uid,
   room,
@@ -111,6 +128,12 @@ function init() {
 }
 function reset() {
   generation++;
+  match.end();
+  preview = false;
+  $("delay").value = localStorage.delay || "0";
+  $("delay").disabled = false;
+  $("invite").textContent = "Invite fans";
+  $("smallLine").textContent = "";
   setCalling(false);
   $("share").close();
   $("preDelay").value = $("delay").value;
@@ -128,7 +151,51 @@ function reset() {
   $("lobby").hidden = false;
   $("enter").disabled = false;
 }
-$("leave").onclick = reset;
+$("leave").onclick = () => {
+  reset();
+  if (location.hash === "#demo") {
+    history.replaceState(null, "", location.pathname);
+    loadInvite();
+  }
+};
+function demo() {
+  reset();
+  preview = true;
+  room = "IND-SL-banter";
+  uid = "demo-you";
+  activeNick = $("nick").value.trim() || "Fan";
+  $("lobby").hidden = true;
+  $("chat").hidden = false;
+  $("title").textContent = "IND v SL · Banter";
+  $("state").textContent = "Demo · simulated fans";
+  $("invite").textContent = "Share demo";
+  $("delay").value = "0";
+  $("delay").disabled = true;
+  const add = (m) => {
+    rows.push(m);
+    render();
+  };
+  rows.push({
+    id: "starter",
+    uid: "demoRavi",
+    nick: "Ravi",
+    body: "Six balls. Six different opinions in my living room.",
+    at: stamp(),
+    votes: 2,
+  });
+  match.start({
+    demo: true,
+    uid,
+    room,
+    nick: activeNick,
+    add,
+    restart: demo,
+    delay: () => 0,
+  });
+}
+$("tryDemo").onclick = demo;
+if (location.hash === "#demo") demo();
+
 $("join").onsubmit = async (e) => {
   e.preventDefault();
   const nick = $("nick").value.trim(),
@@ -151,15 +218,18 @@ $("join").onsubmit = async (e) => {
       .uid;
     if (g !== generation) return;
     uid = userId;
-    room = pair.join("-") + "-" + $("stand").value;
+    const crew = $("crew").value.toLowerCase();
+    room = pair.join("-") + "-" + $("stand").value + (crew ? "-" + crew : "");
     $("title").textContent =
       pair.join(" v ") +
       " · " +
-      $("stand").selectedOptions[0].text.split(" ·")[0];
+      $("stand").selectedOptions[0].text.split(" ·")[0] +
+      (crew ? " · " + crew : "");
     $("error").textContent = "";
     $("lobby").hidden = true;
     $("chat").hidden = false;
     $("state").textContent = "Connecting";
+    match.start({ uid, room, db, nick: activeNick, delay: delayMs });
     stop = onSnapshot(
       query(
         collection(db, "rooms", room, "messages"),
@@ -196,21 +266,28 @@ function element(tag, text) {
   el.textContent = text;
   return el;
 }
+function delayMs() {
+  return match.delay() + Number($("delay").value) * 1000;
+}
 function render() {
   clearTimeout(timer);
   const feed = $("feed"),
     bottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 50;
-  const items = [];
   let next = Infinity;
-  for (const m of rows) {
-    if (muted.has(m.uid)) continue;
-    const mine = m.uid === uid,
-      at = m.at.toMillis(),
-      wait = at + Number($("delay").value) * 1000 - Date.now();
-    if (!mine && wait > 0) {
+  const delay = delayMs();
+  function visible(m) {
+    if (muted.has(m.uid)) return false;
+    const wait = m.at.toMillis() + delay - Date.now();
+    if (m.uid !== uid && wait > 0) {
       next = Math.min(next, wait);
-      continue;
+      return false;
     }
+    return true;
+  }
+  const { list, extras: items } = match.select(rows.filter(visible), visible);
+  for (const m of list) {
+    const mine = m.uid === uid,
+      at = m.at.toMillis();
     const article = element("article", ""),
       by = element("div", "");
     by.className = "by";
@@ -229,7 +306,10 @@ function render() {
         report = element("button", "Report");
       mute.onclick = () => {
         muted.add(m.uid);
-        localStorage.muted = JSON.stringify([...muted]);
+        if (!preview)
+          localStorage.muted = JSON.stringify(
+            [...muted].filter((x) => !x.startsWith("demo")),
+          );
         render();
       };
       report.onclick = async () => {
@@ -257,7 +337,8 @@ function render() {
           $("body").value = prefix + $("body").value;
         $("body").focus();
       };
-      by.append(reply, mute, report);
+      by.append(reply, mute);
+      if (!preview) by.append(report);
     }
     article.append(by);
     if (m.body.startsWith(marker)) {
@@ -269,10 +350,12 @@ function render() {
       if (mine) {
         const button = element("button", "Share my call ↗");
         button.className = "shareCall";
-        button.onclick = () => share(room, $("title").textContent, m);
+        button.onclick = () =>
+          share(preview ? "demo" : room, $("title").textContent, m);
         article.append(button);
       }
     } else article.append(element("div", m.body));
+    match.decorate(article, m);
     items.push(article);
   }
   if (next < Infinity) timer = setTimeout(render, next + 5);
@@ -289,7 +372,7 @@ function render() {
     items.push(welcome);
   }
   feed.replaceChildren(...items);
-  if (bottom) feed.scrollTop = feed.scrollHeight;
+  if (bottom && match.view() === "chat") feed.scrollTop = feed.scrollHeight;
 }
 $("delay").onchange = () => {
   localStorage.delay = $("delay").value;
@@ -297,13 +380,28 @@ $("delay").onchange = () => {
 };
 async function post(text, typed) {
   if (!text || busy) return;
-  if (!navigator.onLine)
+  if (!preview && !navigator.onLine)
     return ($("notice").textContent = "Offline. Reconnect before sending.");
   const isCall = typed && calling;
   const content = isCall ? marker + text : text;
   if (content.length > 240)
     return ($("notice").textContent =
       "Trim " + (content.length - 240) + " characters to post.");
+  if (preview) {
+    rows.push({
+      uid,
+      nick: activeNick,
+      at: stamp(),
+      id: crypto.randomUUID(),
+      body: content,
+    });
+    if (typed) {
+      $("body").value = "";
+      setCalling(false);
+    }
+    match.chat();
+    return;
+  }
   busy = true;
   const g = generation;
   const ref = doc(collection(db, "rooms", room, "messages")),
@@ -316,6 +414,7 @@ async function post(text, typed) {
   batch.set(ref, {
     uid,
     body: content,
+    ...(isCall ? { callAt: serverTimestamp() } : {}),
     nick: activeNick,
     at: serverTimestamp(),
   });
@@ -328,7 +427,7 @@ async function post(text, typed) {
       setCalling(false);
     }
     $("notice").textContent = "";
-    $("feed").scrollTop = $("feed").scrollHeight;
+    match.chat();
   } catch {
     if (g === generation)
       $("notice").textContent =
