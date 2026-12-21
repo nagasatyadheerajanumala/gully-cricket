@@ -30,3 +30,11 @@ The preview build only contacts local emulators. Never upload preview. Productio
 The free database has usage limits. This pilot loads the newest 100 messages in each persistent team-pair stand. Concurrent fixtures between the same teams share a room. The delay can miss older posts in very busy rooms. Nicknames are not verified or unique. Anonymous accounts can be replaced, so rate limits and bans are best effort.
 
 Administrators should check the Firestore reports collection group during matches. Review the parent message, remove abusive posts and add a bans document keyed by the offending uid to deny future requests. Delete related reports separately when resolving them. No automated moderation or retention job runs. Review usage and remove stale records before expanding beyond a small pilot.
+
+## Bring a friend
+
+Use **Invite fans** to send the stand link or scan its QR code. The recipient can check the room and set a delay before joining. Links contain only the two teams and the stand. Every room is public.
+
+Choose **Call it** before typing a prediction. Once posted, choose **Share my call** to save a card with the original post time and an invite. These are fan opinions. Gully does not verify match outcomes or award money. Cards are available from the newest 100 posts while using the same guest account.
+
+The QR encoder runs on the device. QR Code Generator for JavaScript is copyright © 2009 Kazuhiko Arase and distributed under the [MIT license](https://opensource.org/license/mit/).

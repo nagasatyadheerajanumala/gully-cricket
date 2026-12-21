@@ -1,3 +1,4 @@
+import { share, marker } from "./share.js";
 import { initializeApp } from "firebase/app";
 import {
   initializeAuth,
@@ -29,6 +30,64 @@ for (const n of [0, 5, 10, 15, 20, 30, 45, 60, 90, 120])
   $("delay").add(new Option(n ? n + " sec" : "Off", n));
 for (const id of ["a", "b", "stand", "nick", "delay"])
   if (localStorage[id]) $(id).value = localStorage[id];
+
+$("preDelay").append(
+  ...Array.from(
+    $("delay").options,
+    (o) => new Option(+o.value ? o.value + " sec" : "No delay", o.value),
+  ),
+);
+$("preDelay").value = $("delay").value;
+$("preDelay").onchange = () => {
+  $("delay").value = $("preDelay").value;
+  localStorage.delay = $("delay").value;
+};
+function loadInvite() {
+  const [a, b, stand, ...rest] = location.hash.slice(1).split("-");
+  const valid =
+    teams.includes(a) &&
+    teams.includes(b) &&
+    a !== b &&
+    !rest.length &&
+    Array.from($("stand").options).some((opt) => opt.value === stand);
+  $("settings").hidden = valid;
+  $("ticket").hidden = !valid;
+  if (valid) {
+    $("a").value = a;
+    $("b").value = b;
+    $("stand").value = stand;
+    $("match").textContent = a + " v " + b;
+    $("standname").textContent =
+      $("stand").selectedOptions[0].text + " · Public stand";
+  } else if (location.hash)
+    $("error").textContent = "That invite is incomplete. Pick a stand below.";
+}
+loadInvite();
+$("edit").onclick = () => {
+  history.replaceState(null, "", location.pathname);
+  loadInvite();
+};
+window.addEventListener("hashchange", () => {
+  reset();
+  loadInvite();
+});
+let calling = false,
+  activeNick;
+function setCalling(value) {
+  calling = value;
+  $("call").setAttribute("aria-pressed", String(calling));
+  $("call").textContent = calling ? "Cancel" : "Call it";
+  $("body").placeholder = calling ? "What happens next?" : "Say something…";
+  $("body").maxLength = calling ? 240 - marker.length : 240;
+  $("notice").textContent = calling
+    ? "Post a prediction. You can share it as a card later."
+    : "";
+}
+$("call").onclick = () => {
+  setCalling(!calling);
+  $("body").focus();
+};
+$("invite").onclick = () => share(room, $("title").textContent);
 const muted = new Set(JSON.parse(localStorage.muted || "[]"));
 let uid,
   room,
@@ -52,6 +111,13 @@ function init() {
 }
 function reset() {
   generation++;
+  setCalling(false);
+  $("share").close();
+  $("preDelay").value = $("delay").value;
+  $("error").textContent = "";
+  $("join").inert = false;
+  $("edit").disabled = false;
+
   stop?.();
   clearTimeout(timer);
   rows = [];
@@ -72,12 +138,19 @@ $("join").onsubmit = async (e) => {
       "Choose two different teams and enter a nickname.");
   for (const id of ["a", "b", "stand", "nick"])
     localStorage[id] = $(id).value.trim();
+  activeNick = nick;
+  $("join").inert = true;
+  $("edit").disabled = true;
   $("enter").disabled = true;
+  const g = generation;
   $("error").textContent = "Joining…";
   try {
     if (!auth) init();
     await auth.authStateReady();
-    uid = (auth.currentUser || (await signInAnonymously(auth)).user).uid;
+    const userId = (auth.currentUser || (await signInAnonymously(auth)).user)
+      .uid;
+    if (g !== generation) return;
+    uid = userId;
     room = pair.join("-") + "-" + $("stand").value;
     $("title").textContent =
       pair.join(" v ") +
@@ -95,6 +168,7 @@ $("join").onsubmit = async (e) => {
       ),
       { includeMetadataChanges: true },
       (snap) => {
+        if (g !== generation) return;
         $("state").textContent = snap.metadata.fromCache
           ? "Waiting for connection"
           : "Connected";
@@ -105,11 +179,13 @@ $("join").onsubmit = async (e) => {
         render();
       },
       () => {
+        if (g !== generation) return;
         reset();
         $("error").textContent = "This room is unavailable. Try again later.";
       },
     );
   } catch {
+    if (g !== generation) return;
     reset();
     $("error").textContent =
       "Could not connect. Check your network and try again.";
@@ -173,24 +249,46 @@ function render() {
               "Could not report. You can still mute this fan.";
         }
       };
-      by.append(mute, report);
+      const reply = element("button", "Reply");
+      reply.className = "reply";
+      reply.onclick = () => {
+        const prefix = "@" + m.nick + " ";
+        if (!$("body").value.startsWith(prefix))
+          $("body").value = prefix + $("body").value;
+        $("body").focus();
+      };
+      by.append(reply, mute, report);
     }
-    article.append(by, element("div", m.body));
+    article.append(by);
+    if (m.body.startsWith(marker)) {
+      article.className = "prediction";
+      article.append(
+        element("small", mine ? "MY CALL" : "PREDICTION"),
+        element("div", m.body.slice(marker.length)),
+      );
+      if (mine) {
+        const button = element("button", "Share my call ↗");
+        button.className = "shareCall";
+        button.onclick = () => share(room, $("title").textContent, m);
+        article.append(button);
+      }
+    } else article.append(element("div", m.body));
     items.push(article);
   }
   if (next < Infinity) timer = setTimeout(render, next + 5);
-  feed.replaceChildren(
-    ...(items.length
-      ? items
-      : [
-          element(
-            "p",
-            next < Infinity
-              ? "Incoming chat is delayed."
-              : "Start the conversation. Who takes this one?",
-          ),
-        ]),
-  );
+  if (!items.length) {
+    const welcome = element("div", "");
+    welcome.className = "empty";
+    welcome.append(
+      element("h3", "Who takes this one?"),
+      element("p", "Make the first call or invite a mate to weigh in."),
+    );
+    const invite = element("button", "Share this stand ↗");
+    invite.onclick = $("invite").onclick;
+    welcome.append(invite);
+    items.push(welcome);
+  }
+  feed.replaceChildren(...items);
   if (bottom) feed.scrollTop = feed.scrollHeight;
 }
 $("delay").onchange = () => {
@@ -201,6 +299,11 @@ async function post(text, typed) {
   if (!text || busy) return;
   if (!navigator.onLine)
     return ($("notice").textContent = "Offline. Reconnect before sending.");
+  const isCall = typed && calling;
+  const content = isCall ? marker + text : text;
+  if (content.length > 240)
+    return ($("notice").textContent =
+      "Trim " + (content.length - 240) + " characters to post.");
   busy = true;
   const g = generation;
   const ref = doc(collection(db, "rooms", room, "messages")),
@@ -212,15 +315,18 @@ async function post(text, typed) {
   });
   batch.set(ref, {
     uid,
-    body: text,
-    nick: localStorage.nick,
+    body: content,
+    nick: activeNick,
     at: serverTimestamp(),
   });
   $("notice").textContent = "Sending…";
   try {
     await batch.commit();
     if (g !== generation) return;
-    if (typed && $("body").value.trim() === text) $("body").value = "";
+    if (typed && $("body").value.trim() === text) {
+      $("body").value = "";
+      setCalling(false);
+    }
     $("notice").textContent = "";
     $("feed").scrollTop = $("feed").scrollHeight;
   } catch {
@@ -235,5 +341,5 @@ $("send").onsubmit = (e) => {
   e.preventDefault();
   post($("body").value.trim(), true);
 };
-for (const b of $("quick").children)
+for (const b of document.querySelectorAll("#quick button:not(#call)"))
   b.onclick = () => post(b.textContent, false);

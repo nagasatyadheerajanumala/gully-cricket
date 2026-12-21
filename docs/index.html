@@ -3,87 +3,227 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Join your friends in the cricket stands. Call the next ball, swap banter and chat alongside your stream. Always free and ad-free."
+    />
     <title>Gully Cricket • Match chat</title>
     <link rel="icon" href="48.png" />
     <link rel="stylesheet" href="style.css" />
     <script src="app.js" defer></script>
   </head>
   <body>
-    <main>
-      <header>
-        <img width="36" height="36" src="48.png" alt="" /><strong>gully</strong
-        ><span>CRICKET</span
-        ><a href="privacy.html" target="_blank" rel="noopener">Privacy</a>
-      </header>
-      <section id="lobby">
-        <div class="hero">
-          <small>FREE · AD-FREE</small>
-          <h1>Who's<br />playing?</h1>
-          <p>
-            Pick the same two teams as other fans, in either order. Chat while
+    <main id="app">
+      <div class="poster">
+        <div class="pitch" aria-hidden="true">
+          <svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMax slice">
+            <defs>
+              <linearGradient id="sky" x2="0" y2="1">
+                <stop stop-color="#133c39" />
+                <stop offset=".73" stop-color="#409378" />
+              </linearGradient>
+              <pattern
+                id="crowd"
+                width="35"
+                height="22"
+                patternUnits="userSpaceOnUse"
+              >
+                <circle cx="6" cy="4" r="3" fill="#61a68b" />
+                <circle cx="25" cy="8" r="2" fill="#fbd990" />
+                <circle cx="14" cy="16" r="3" fill="#c4f078" />
+                <circle cx="31" cy="18" r="2" fill="#66a599" />
+              </pattern>
+              <pattern
+                id="lights"
+                width="14"
+                height="14"
+                patternUnits="userSpaceOnUse"
+              >
+                <circle cx="7" cy="7" r="5" fill="#fffcd2" />
+              </pattern>
+              <g id="tower">
+                <path
+                  d="M49 0v188M63 0v188M49 52l14 23 -14 23 14 23 -14 23 14 23"
+                  stroke="#11332e"
+                  stroke-width="6"
+                  fill="none"
+                />
+                <rect width="112" height="56" fill="#10322d" />
+                <rect width="112" height="56" fill="url(#lights)" />
+              </g>
+            </defs>
+            <path fill="url(#sky)" d="M0 0H600V400H0Z" />
+            <circle cx="305" cy="211" r="101" fill="#ff8668" />
+            <path
+              d="M228 146q105 10 148 135M234 139q105 10 148 135"
+              fill="none"
+              stroke="#ffe6ae"
+              stroke-width="3"
+              stroke-dasharray="6 4"
+            />
+            <use href="#tower" transform="translate(0 62) rotate(-12)" />
+            <use href="#tower" transform="translate(487 42) rotate(12)" />
+            <path
+              fill="#fff6b5"
+              opacity=".09"
+              d="M10 114l97-17 421 222H90ZM590 117l-99-20L88 325h403Z"
+            />
+            <path
+              id="tier"
+              fill="#10322d"
+              stroke="#98d3a2"
+              stroke-width="5"
+              d="M-10 157q310 135 620 0v249H-10Z"
+            />
+            <use href="#tier" style="fill: url(#crowd)" />
+            <path d="M0 166q300 130 600 0v170H0Z" fill="url(#crowd)" />
+            <path
+              d="M0 218q300 119 600 0"
+              fill="none"
+              stroke="#123630"
+              stroke-width="18"
+            />
+            <path
+              d="M0 218q300 119 600 0"
+              fill="none"
+              stroke="#c4f078"
+              stroke-width="3"
+            />
+            <ellipse
+              cx="300"
+              cy="415"
+              rx="439"
+              ry="103"
+              fill="#439664"
+              stroke="#123630"
+              stroke-width="20"
+            />
+            <ellipse
+              cx="300"
+              cy="417"
+              rx="416"
+              ry="95"
+              fill="none"
+              stroke="#e5f8bf"
+              stroke-width="3"
+            />
+            <ellipse cx="300" cy="422" rx="254" ry="81" fill="#377955" />
+            <path d="M200 400l79-45h42l79 45" fill="#ddd2a0" />
+            <path d="M251 371h98M229 390h142" stroke="white" stroke-width="3" />
+            <path
+              d="M288 363v-44h24v44m-12 0v-44"
+              stroke="#092722"
+              fill="none"
+              stroke-width="6"
+            />
+          </svg>
+        </div>
+        <div class="headline">
+          <small>GULLY CRICKET &nbsp; / &nbsp; FAN STANDS</small>
+          <h1 id="headline">Same match.<br /><em>Same stand.</em></h1>
+          <p id="intro">
+            Bring your mates. Call the next ball. Keep the banter going while
             you watch.
           </p>
         </div>
-        <form id="join">
-          <div class="teams">
-            <label>Team A<select id="a"></select></label><b>vs</b
-            ><label>Team B<select id="b"></select></label>
+      </div>
+      <div class="panel">
+        <header>
+          <img width="36" height="36" src="48.png" alt="" /><strong
+            >gully</strong
+          ><span>CRICKET</span
+          ><a href="privacy.html" target="_blank" rel="noopener">Privacy</a>
+        </header>
+        <section id="lobby">
+          <div id="ticket" hidden>
+            <small>YOUR STAND</small>
+            <h2 id="match"></h2>
+            <p id="standname"></p>
+            <button id="edit" class="ghost">Choose another stand</button>
           </div>
-          <label
-            >Stand<select id="stand">
-              <option value="global">Global · All fans</option>
-              <option value="banter">Banter</option>
-              <option value="analysis">Analysis</option>
-              <option value="telugu">Telugu</option>
-            </select></label
-          >
-          <label
-            >Nickname<input
-              id="nick"
+          <form id="join">
+            <div id="settings">
+              <h2>Pick your stand</h2>
+              <div class="teams">
+                <label>Team A<select id="a"></select></label><b>vs</b
+                ><label>Team B<select id="b"></select></label>
+              </div>
+              <label
+                >Stand<select id="stand">
+                  <option value="global">Global · All fans</option>
+                  <option value="banter">Banter</option>
+                  <option value="analysis">Analysis</option>
+                  <option value="telugu">Telugu</option>
+                </select></label
+              >
+            </div>
+            <label
+              >Nickname<input
+                id="nick"
+                required
+                maxlength="20"
+                placeholder="e.g. CoverDrive"
+                autocomplete="off"
+            /></label>
+            <label class="delay"
+              >Stream behind?
+              <select id="preDelay" aria-label="Delay before joining"></select
+            ></label>
+            <button id="enter">Join the stand →</button>
+            <p id="error" role="alert"></p>
+          </form>
+          <p>
+            Free &amp; ad-free. Public rooms stay open between fixtures. Keep it
+            friendly and leave personal details out.
+          </p>
+        </section>
+        <section id="chat" hidden>
+          <div class="bar">
+            <div>
+              <small id="state" role="status"></small>
+              <h2 id="title"></h2>
+            </div>
+            <button class="ghost" id="leave">Leave</button>
+          </div>
+          <div class="delay">
+            <button type="button" id="invite">Invite fans</button
+            ><span>Chat delay</span
+            ><select id="delay" aria-label="Delay incoming chat"></select>
+          </div>
+          <div id="feed" role="log" aria-label="Messages"></div>
+          <div id="notice" role="status"></div>
+          <div id="quick">
+            <button id="call" aria-pressed="false">Call it</button>
+            <button>FOUR!</button><button>SIX!</button><button>HOWZAT!</button
+            ><button>😂</button>
+          </div>
+          <form id="send">
+            <input
+              id="body"
+              maxlength="240"
               required
-              maxlength="20"
-              placeholder="e.g. CoverDrive"
+              aria-label="Message"
+              placeholder="Say something…"
               autocomplete="off"
-          /></label>
-          <button id="enter">Join the stand →</button>
-          <p id="error" role="alert"></p>
-        </form>
-        <p>
-          Public rooms are shared across matches with the same teams. Keep
-          personal details out of chat. No abuse, spam or spoilers.
-        </p>
-      </section>
-      <section id="chat" hidden>
-        <div class="bar">
-          <div>
-            <small id="state" role="status"></small>
-            <h2 id="title"></h2>
-          </div>
-          <button class="ghost" id="leave">Change</button>
-        </div>
-        <label class="delay"
-          >Delay incoming chat<select
-            id="delay"
-            aria-label="Delay incoming chat"
-          ></select
-        ></label>
-        <div id="feed" role="log" aria-label="Messages"></div>
-        <div id="notice" role="status"></div>
-        <div id="quick">
-          <button>FOUR!</button><button>SIX!</button><button>HOWZAT!</button
-          ><button>😂</button>
-        </div>
-        <form id="send">
-          <input
-            id="body"
-            maxlength="240"
-            required
-            aria-label="Message"
-            placeholder="Say something…"
-            autocomplete="off"
-          /><button aria-label="Send message">↑</button>
-        </form>
-      </section>
+            /><button aria-label="Send message">↑</button>
+          </form>
+        </section>
+      </div>
     </main>
+    <dialog id="share">
+      <button id="close" aria-label="Close" class="ghost">✕</button>
+      <small>GULLY CRICKET</small>
+      <h2 id="shareTitle"></h2>
+      <canvas id="card" width="1080" height="1080" hidden></canvas>
+      <canvas id="qr" aria-label="Scan to join this public stand"></canvas>
+      <p id="shareHelp"></p>
+      <input readonly id="link" aria-label="Stand link" />
+      <div class="actions">
+        <button id="copy">Copy link</button
+        ><button id="native" hidden>Share</button
+        ><a id="save" download="gully-call.png" hidden>Save card</a>
+      </div>
+      <p id="feedback" role="status"></p>
+    </dialog>
   </body>
 </html>

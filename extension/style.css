@@ -66,25 +66,6 @@ a,
 #lobby {
   padding: 20px;
 }
-.hero {
-  background:
-    radial-gradient(
-      circle at 99% 10%,
-      #ff795d 0 64px,
-      #ffe4c4 65px 67px,
-      #ff795d 68px 78px,
-      transparent 79px
-    ),
-    repeating-radial-gradient(
-      circle at 99% 10%,
-      transparent 0 95px,
-      #376557 96px 97px,
-      transparent 98px 110px
-    ),
-    #19443e;
-  padding: 20px;
-  border-radius: 18px;
-}
 h1 {
   font: bold 44px/0.98 Arial;
   letter-spacing: -2px;
@@ -216,4 +197,326 @@ time {
 #notice {
   color: #ffac95;
   font-size: 13px;
+}
+#app {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  max-width: 580px;
+  overflow: auto;
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.poster {
+  position: relative;
+  background: #133c39;
+  overflow: hidden;
+  min-height: 148px;
+  grid-row: 1;
+}
+.pitch {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 50%;
+  height: 100%;
+  mask-image: linear-gradient(to right, transparent, #000 36%);
+}
+.pitch svg {
+  width: 100%;
+  height: 100%;
+}
+.headline {
+  position: relative;
+  padding: 22px 18px;
+}
+.headline small {
+  font-size: 9px;
+  letter-spacing: 1.2px;
+}
+.headline h1 {
+  font-size: clamp(30px, 8.7vw, 46px);
+  letter-spacing: -1.6px;
+  margin-bottom: 0;
+}
+em {
+  color: #c5f663;
+  font-style: normal;
+}
+.headline p {
+  display: none;
+}
+#app:has(#chat:not([hidden])) {
+  grid-template-rows: minmax(0, 1fr);
+}
+#app:has(#chat:not([hidden])) .poster {
+  display: none;
+}
+#app:has(#chat:not([hidden])) .panel {
+  height: 100dvh;
+}
+#lobby {
+  padding: 16px 20px 22px;
+}
+header {
+  padding: 10px 18px;
+}
+#ticket {
+  border-left: 3px solid #c5f663;
+  padding: 2px 14px;
+}
+#ticket p {
+  margin: 0;
+}
+#ticket button {
+  padding: 6px 0;
+  text-decoration: underline;
+}
+#match {
+  font-size: 29px;
+}
+.delay span {
+  margin-left: auto;
+}
+#delay {
+  margin: 0;
+}
+#invite {
+  padding: 9px 11px;
+  font-size: 14px;
+}
+#chat .delay {
+  padding: 0;
+  background: none;
+  gap: 7px;
+}
+#quick button {
+  padding: 10px 1px;
+  font-size: 11px;
+}
+#quick #call {
+  background: #ff997e;
+  color: #34190e;
+}
+#quick #call[aria-pressed="true"] {
+  outline: 2px solid #ff997e;
+  outline-offset: 2px;
+}
+#state {
+  letter-spacing: 1px;
+}
+.by {
+  flex-wrap: wrap;
+}
+.by b {
+  max-width: 65%;
+}
+.by button {
+  padding: 6px;
+}
+.by .reply {
+  color: #bce5d9;
+}
+article.prediction {
+  background: #203935;
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin: 8px 0;
+  border: 1px solid #365248;
+}
+.prediction small {
+  color: #ffa589;
+  font-size: 10px;
+  display: block;
+  margin: 4px 0;
+}
+.shareCall {
+  font-size: 13px;
+  margin-top: 10px;
+  padding: 8px 12px;
+}
+dialog {
+  width: min(360px, 94%);
+  padding: 22px;
+  color: #f6f8ed;
+  background: #132f2d;
+  border: 1px solid #447367;
+  border-radius: 20px;
+  max-height: 92dvh;
+}
+dialog::backdrop {
+  background: #020f11cc;
+}
+dialog h2 {
+  margin-top: 8px;
+}
+dialog canvas {
+  display: block;
+  margin: 16px auto 0;
+  width: 100%;
+  max-height: 44dvh;
+  object-fit: contain;
+  border-radius: 10px;
+}
+#qr {
+  width: 164px;
+  image-rendering: pixelated;
+}
+#close {
+  float: right;
+  font-size: 18px;
+  padding: 0 4px;
+}
+#link {
+  font-size: 13px;
+  margin: 12px 0;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.actions button {
+  font-size: 14px;
+  padding: 10px 12px;
+}
+#save {
+  font-weight: bold;
+  color: #d9f798;
+}
+.empty {
+  padding: 32px 10px;
+  text-align: center;
+}
+.empty h3 {
+  font-size: 22px;
+  margin: 6px 0;
+}
+.empty button {
+  margin-top: 18px;
+  font-size: 14px;
+  background: #264943;
+  color: #d9f798;
+}
+@media (min-width: 840px) {
+  body:has(#app) {
+    display: grid;
+    place-items: center;
+    min-height: 100dvh;
+    background: radial-gradient(ellipse at 30% 60%, #143632, #071516 70%);
+  }
+  #app,
+  #app:has(#chat:not([hidden])) {
+    width: min(1080px, 94vw);
+    max-width: none;
+    grid-template-columns: 1.16fr 1fr;
+    grid-template-rows: 1fr;
+    height: min(830px, 94dvh);
+    border: 1px solid #294943;
+    border-radius: 28px;
+    box-shadow: 0 32px 100px #020f1180;
+  }
+  #app:has(#chat:not([hidden])) .poster {
+    display: block;
+  }
+  #app:has(#chat:not([hidden])) .panel,
+  .panel {
+    height: auto;
+    min-height: 0;
+    overflow: auto;
+    padding: 8px 14px;
+  }
+  .pitch {
+    width: 100%;
+    height: 52%;
+    mask-image: linear-gradient(transparent, #000 24%);
+  }
+  .headline {
+    padding: clamp(32px, 4vw, 62px) 8%;
+  }
+  .headline h1 {
+    font-size: clamp(52px, 6vw, 80px);
+    letter-spacing: -4px;
+    margin: 28px 0;
+  }
+  .headline p {
+    display: block;
+    font-size: 18px;
+    color: #d4e6db;
+    max-width: 350px;
+  }
+  .headline small {
+    font-size: 12px;
+    letter-spacing: 2px;
+  }
+}
+@media (max-height: 680px) and (min-width: 840px) {
+  .headline p {
+    display: none;
+  }
+  .headline h1 {
+    font-size: 50px;
+  }
+  .pitch {
+    height: 45%;
+  }
+}
+@media (max-width: 839px) and (max-height: 740px) {
+  .poster {
+    min-height: 110px;
+  }
+  .headline {
+    padding: 12px 18px;
+  }
+  .headline h1 {
+    margin-top: 4px;
+    font-size: 29px;
+  }
+  #lobby {
+    padding: 10px 16px;
+  }
+  label {
+    margin-top: 10px;
+  }
+  #enter {
+    margin-top: 10px;
+  }
+}
+@media (max-height: 530px) {
+  #app:has(#chat:not([hidden])) header {
+    display: none;
+  }
+  #chat {
+    min-height: 265px;
+    padding: 5px 12px;
+  }
+  #chat .delay {
+    margin: 4px 0;
+  }
+}
+#chat .delay {
+  font-size: 13px;
+}
+#chat .delay span {
+  color: #bbcfca;
+}
+#preDelay {
+  max-width: 50%;
+}
+@media (min-width: 840px) {
+  #app:has(#chat[hidden]) #lobby {
+    margin-block: auto;
+    padding-bottom: 50px;
+  }
+}
+@media (max-width: 360px) {
+  #chat {
+    padding-inline: 10px;
+  }
+  #invite {
+    padding-inline: 7px;
+  }
 }

@@ -2,6 +2,8 @@
 
 Watch cricket with fans around the world in a Chrome side panel. Pick a team pair, choose Global, Banter, Analysis or Telugu, and join with a nickname. React to a six or ask about a field change without leaving your stream.
 
+Invite friends straight into your stand with a link or QR code. Choose Call it to post a prediction. Share your own call as an image with its original post time and an invite. No odds, wagers or prizes.
+
 Delay incoming messages by up to two minutes if your broadcast is behind. This manual setting can reduce spoilers. Mute or report disruptive fans. Rooms are public and nicknames are unverified.
 
 Free and ad-free. Bring your own broadcast. Gully does not stream video or access your browsing history. Independent of broadcasters and teams.

@@ -52,7 +52,24 @@ test("Firestore enforces identity, length, throttle and limited reads", async (t
     ),
   );
 });
-test("side panel and mobile share a room, delay, report and mute", async (t) => {
+async function decode(page, selector) {
+  const data = await page.locator(selector).evaluate((canvas) => {
+    const { width, height } = canvas;
+    const pixels = canvas
+      .getContext("2d")
+      .getImageData(0, 0, width, height).data;
+    let binary = "";
+    for (let i = 0; i < pixels.length; i += 32768)
+      binary += String.fromCharCode(...pixels.subarray(i, i + 32768));
+    return { width, height, encoded: btoa(binary) };
+  });
+  return require("jsqr")(
+    new Uint8ClampedArray(Buffer.from(data.encoded, "base64")),
+    data.width,
+    data.height,
+  )?.data;
+}
+test("extension and mobile support invites, spoiler delay, replies, prediction cards, reports and mutes", async (t) => {
   const dir = path.resolve("preview");
   const server = require("node:http").createServer((req, res) => {
     const f = req.url === "/" ? "index.html" : req.url.slice(1);
@@ -108,7 +125,54 @@ test("side panel and mobile share a room, delay, report and mute", async (t) => 
   await b.getByText(msg).waitFor();
   assert.equal(await a.getByText(msg).count(), 0);
   await a.getByText(msg).waitFor();
-  await a.click("#quick button");
+  await a.click("#invite");
+  const url = new URL(await a.inputValue("#link"));
+  assert.equal(url.hash, "#AUS-IND-global");
+  assert.equal(url.search, "");
+  assert.equal(await decode(a, "#qr"), url.href);
+  await a.click("#close");
+  await b.goto("http://127.0.0.1:" + server.address().port + "/" + url.hash);
+  await b.locator("#ticket").waitFor();
+  assert.equal(await b.innerText("#match"), "AUS v IND");
+  await b.click("#enter");
+  await b.getByText("Connected", { exact: true }).waitFor();
+  await a
+    .locator("article")
+    .filter({ hasText: msg })
+    .getByText("Reply")
+    .click();
+  assert.equal(await a.inputValue("#body"), "@Sam ");
+  await a.click("#call");
+  await a.fill("#body", "@Sam Yorker on middle. Gone next ball!");
+  await a.click("#send button");
+  await a.click(".shareCall");
+  assert.match(
+    await a.getAttribute("#save", "href"),
+    /^data:image\/png;base64,/,
+  );
+  assert.equal(await decode(a, "#card"), url.href);
+  await a.click("#close");
+  await b
+    .getByText("@Sam Yorker on middle. Gone next ball!", { exact: true })
+    .waitFor();
+  assert.equal(await b.locator(".shareCall").count(), 0);
+  await b.click("#leave");
+  await b.click("#edit");
+  await b.setViewportSize({ width: 1280, height: 850 });
+  await b.setViewportSize({ width: 320, height: 680 });
+  assert.equal(
+    await b.evaluate(() => document.documentElement.scrollWidth),
+    320,
+  );
+  await b.selectOption("#preDelay", "15");
+  assert.equal(await b.inputValue("#delay"), "15");
+  await b.goto(
+    "http://127.0.0.1:" + server.address().port + "/#BAD-IND-global",
+  );
+  await b.getByText(/incomplete/).waitFor();
+  await b.selectOption("#preDelay", "0");
+  await b.click("#enter");
+  await b.getByText("Connected", { exact: true }).waitFor();
   await b.locator("article").filter({ hasText: "Arjun" }).last().waitFor();
   await a
     .locator("article")
@@ -117,4 +181,14 @@ test("side panel and mobile share a room, delay, report and mute", async (t) => 
     .click();
   await a.getByText("Reported and muted.").waitFor();
   assert.equal(await a.getByText(msg).count(), 0);
+  await a.waitForTimeout(3100);
+  await a.click("#call");
+  await a.fill("#body", "W".repeat(220));
+  await a.click("#send button");
+  await a
+    .locator(".prediction")
+    .filter({ hasText: "W".repeat(220) })
+    .locator(".shareCall")
+    .click();
+  assert.equal(await decode(a, "#card"), url.href);
 });
