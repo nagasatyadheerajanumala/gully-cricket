@@ -1,0 +1,178 @@
+[
+  {
+    "id": "p0",
+    "name": "Abhishek Sharma",
+    "team": "IND",
+    "runs": 61,
+    "wickets": 0,
+    "catches": 0
+  },
+  {
+    "id": "p1",
+    "name": "Shubman Gill",
+    "team": "IND",
+    "runs": 4,
+    "wickets": 0,
+    "catches": 2
+  },
+  {
+    "id": "p2",
+    "name": "Suryakumar Yadav",
+    "team": "IND",
+    "runs": 12,
+    "wickets": 0,
+    "catches": 0
+  },
+  {
+    "id": "p3",
+    "name": "Tilak Varma",
+    "team": "IND",
+    "runs": 49,
+    "wickets": 0,
+    "catches": 0
+  },
+  {
+    "id": "p4",
+    "name": "Sanju Samson",
+    "team": "IND",
+    "runs": 39,
+    "wickets": 0,
+    "catches": 1
+  },
+  {
+    "id": "p5",
+    "name": "Hardik Pandya",
+    "team": "IND",
+    "runs": 2,
+    "wickets": 1,
+    "catches": 0
+  },
+  {
+    "id": "p6",
+    "name": "Axar Patel",
+    "team": "IND",
+    "runs": 21,
+    "wickets": 0,
+    "catches": 1
+  },
+  {
+    "id": "p7",
+    "name": "Harshit Rana",
+    "team": "IND",
+    "runs": 0,
+    "wickets": 1,
+    "catches": 0
+  },
+  {
+    "id": "p8",
+    "name": "Kuldeep Yadav",
+    "team": "IND",
+    "runs": 0,
+    "wickets": 1,
+    "catches": 0
+  },
+  {
+    "id": "p9",
+    "name": "Varun Chakravarthy",
+    "team": "IND",
+    "runs": 0,
+    "wickets": 1,
+    "catches": 1
+  },
+  {
+    "id": "p10",
+    "name": "Arshdeep Singh",
+    "team": "IND",
+    "runs": 0,
+    "wickets": 1,
+    "catches": 0
+  },
+  {
+    "id": "p11",
+    "name": "Pathum Nissanka",
+    "team": "SL",
+    "runs": 107,
+    "wickets": 0,
+    "catches": 0
+  },
+  {
+    "id": "p12",
+    "name": "Kusal Mendis",
+    "team": "SL",
+    "runs": 0,
+    "wickets": 0,
+    "catches": 0
+  },
+  {
+    "id": "p13",
+    "name": "Kusal Perera",
+    "team": "SL",
+    "runs": 58,
+    "wickets": 0,
+    "catches": 0
+  },
+  {
+    "id": "p14",
+    "name": "Charith Asalanka",
+    "team": "SL",
+    "runs": 5,
+    "wickets": 1,
+    "catches": 1
+  },
+  {
+    "id": "p15",
+    "name": "Kamindu Mendis",
+    "team": "SL",
+    "runs": 3,
+    "wickets": 0,
+    "catches": 1
+  },
+  {
+    "id": "p16",
+    "name": "Dasun Shanaka",
+    "team": "SL",
+    "runs": 22,
+    "wickets": 1,
+    "catches": 0
+  },
+  {
+    "id": "p17",
+    "name": "Janith Liyanage",
+    "team": "SL",
+    "runs": 2,
+    "wickets": 0,
+    "catches": 0
+  },
+  {
+    "id": "p18",
+    "name": "Wanindu Hasaranga",
+    "team": "SL",
+    "runs": 0,
+    "wickets": 1,
+    "catches": 0
+  },
+  {
+    "id": "p19",
+    "name": "Maheesh Theekshana",
+    "team": "SL",
+    "runs": 0,
+    "wickets": 1,
+    "catches": 1
+  },
+  {
+    "id": "p20",
+    "name": "Dushmantha Chameera",
+    "team": "SL",
+    "runs": 0,
+    "wickets": 1,
+    "catches": 1
+  },
+  {
+    "id": "p21",
+    "name": "Nuwan Thushara",
+    "team": "SL",
+    "runs": 0,
+    "wickets": 0,
+    "catches": 0
+  }
+]

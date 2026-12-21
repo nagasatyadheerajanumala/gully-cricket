@@ -126,7 +126,16 @@ function init() {
     connectFirestoreEmulator(db, "127.0.0.1", 18080);
   }
 }
+const account = fanProfile(() => {
+  if (!auth) init();
+  return { auth, db };
+}, teams);
+league(account);
+let identity = null;
 function reset() {
+  identity = null;
+  $("lens").open = false;
+  $("digest").replaceChildren();
   generation++;
   match.end();
   preview = false;
@@ -217,6 +226,12 @@ $("join").onsubmit = async (e) => {
     const userId = (auth.currentUser || (await signInAnonymously(auth)).user)
       .uid;
     if (g !== generation) return;
+    const profile = auth.currentUser.isAnonymous
+      ? null
+      : (await account()).profile;
+    if (g !== generation) return;
+    identity = profile;
+    activeNick = profile?.handle || nick;
     uid = userId;
     const crew = $("crew").value.toLowerCase();
     room = pair.join("-") + "-" + $("stand").value + (crew ? "-" + crew : "");
@@ -284,7 +299,9 @@ function render() {
     }
     return true;
   }
-  const { list, extras: items } = match.select(rows.filter(visible), visible);
+  const available = rows.filter(visible);
+  if ($("lens").open) digest($("digest"), available);
+  const { list, extras: items } = match.select(available, visible);
   for (const m of list) {
     const mine = m.uid === uid,
       at = m.at.toMillis();
@@ -292,7 +309,16 @@ function render() {
       by = element("div", "");
     by.className = "by";
     by.append(
-      element("b", mine ? m.nick + " (you)" : m.nick),
+      element(
+        "b",
+        m.fan
+          ? mine
+            ? "You"
+            : "Member"
+          : mine
+            ? m.nick + " (you)"
+            : m.nick + " · guest",
+      ),
       element(
         "time",
         new Date(at).toLocaleTimeString([], {
@@ -301,6 +327,7 @@ function render() {
         }),
       ),
     );
+    if (m.fan) by.prepend(element("small", "@" + m.fan.handle));
     if (!mine) {
       const mute = element("button", "Mute"),
         report = element("button", "Report");
@@ -341,6 +368,7 @@ function render() {
       if (!preview) by.append(report);
     }
     article.append(by);
+    if (m.fan && badge(m.fan)) article.append(element("small", badge(m.fan)));
     if (m.body.startsWith(marker)) {
       article.className = "prediction";
       article.append(
@@ -414,6 +442,7 @@ async function post(text, typed) {
   batch.set(ref, {
     uid,
     body: content,
+    ...(identity ? { fan: identity } : {}),
     ...(isCall ? { callAt: serverTimestamp() } : {}),
     nick: activeNick,
     at: serverTimestamp(),
@@ -442,3 +471,13 @@ $("send").onsubmit = (e) => {
 };
 for (const b of document.querySelectorAll("#quick button:not(#call)"))
   b.onclick = () => post(b.textContent, false);
+
+import { watchReplay } from "./replay.js";
+if (location.protocol === "chrome-extension:") watchReplay();
+
+import { fanProfile, badge } from "./profile.js";
+import { league } from "./league.js";
+import { digest } from "./lens.js";
+$("lens").ontoggle = () => {
+  if ($("lens").open) render();
+};

@@ -1,10 +1,54 @@
 # Gully Cricket
 
+**A second screen for cricket fans.** Follow a match in your browser, catch up on the conversation after an over, and build a combined XI from both teams.
+
+> Development branch · The new account, AI and fantasy features are untested and have not been deployed. The hosted link below runs the earlier release.
+
+[Model card](MODEL_CARD.md) · [Scoring engine](src/sports/index.js) · [Database rules](firestore.rules) · [Add a sport](CONTRIBUTING.md)
+
+## Three engineering decisions
+
+| Fan problem | Implementation | Trade-off |
+| --- | --- | --- |
+| Chat spoils a delayed broadcast | Filter messages before local classification. Replay cues use video time. | Manual delays still depend on the viewer. Highlight timestamps are approximate. |
+| Someone copies a familiar nickname | Claim a lowercase handle and account profile atomically. Firestore checks badges on each new member post. | Guest names stay editable. A handle identifies an account, not a real-world identity. |
+| A leaderboard can be manipulated in the browser | Recalculate the combined XI’s score in Firestore rules, using a fixed public scorecard. | Each new hosted fixture needs new authoritative data. |
+
+## Fan club
+
+**Fan profile** offers email sign-in, guest account upgrade, password recovery, team support, a favourite player and a tag. New member messages carry a snapshot of these badges. Hosting requires enabling Email/Password alongside Anonymous in Firebase Auth and deploying the matching rules to your own project.
+
+**Pick your XI** uses 22 players from India v Sri Lanka in Dubai. Pick 11 across both sides, double one captain’s points and see how a different captain would have changed your total. One run earns one point, a bowling wicket earns 25, and catches and stumpings earn eight each. Regulation innings only. Draft locally or publish one locked entry per account. The board shows up to 50 entries with shared ranks for ties. It is a historical challenge with known results, free of financial stakes.
+
+**Catch up** groups questions, tactics, reactions and predictions locally. The [classifier](src/lens.js) selects actual chat excerpts. The [evaluation harness](tools/evaluate.mjs) reports coverage separately from classification accuracy.
+
+```mermaid
+flowchart LR
+  A[YouTube clock] --> B[Local replay cues]
+  B --> C[Simulated crowd]
+  D[Firestore chat] --> E[Mute and spoiler filters]
+  E --> F[Local topic classifier]
+  E --> G[Public room view]
+  H[Scorecard] --> I[Local XI breakdown]
+  I --> J[Firestore rules]
+  J --> K[Top 50]
+```
+
+The [scorecard importer](tools/scorecard.mjs) uses Cricsheet match 1496937 JSON in the original team order. Rebuild player facts with `node tools/scorecard.mjs 1496937.json > src/sports/dubai.json`. Review scoring constants in the rules when changing data. Player statistics and replay snapshots are adaptations of [Cricsheet](https://cricsheet.org/) data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [MIT license](LICENSE) covers original software. Third-party data and dependencies retain their own licenses.
+
+## Published version
+
 [Open match chat](https://nagasatyadheerajanumala.github.io/gully-cricket/) · [Privacy](https://nagasatyadheerajanumala.github.io/gully-cricket/privacy.html)
 
 A free, ad-free cricket community built for fun. No sponsorship placements, subscriptions, wagers, ad trackers or paid features.
 
 [Play the fictional IND–SL final over](https://nagasatyadheerajanumala.github.io/gully-cricket/#demo) · [Join the public IND–SL Banter stand](https://nagasatyadheerajanumala.github.io/gully-cricket/#IND-SL-banter)
+
+## YouTube replay
+
+Load the unpacked extension, open [the ACC highlights directly](https://www.youtube.com/watch?v=zryGpo3FQZY&t=1030s) and click Gully in Extensions. Refresh once if arriving via in-site navigation. Press T in the player for theater mode. Lobby exits the simulation until you reopen the panel.
+
+This one video has original scripted crowd exchanges keyed to approximate moments in the edit. Scores are snapshots for selected deliveries, not continuous live scoring. Selected and reformatted from [Cricsheet](https://cricsheet.org/) match 1496937 under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). No footage is included. The tiny blank test fixture was created with `ffmpeg -f lavfi -i color=size=16x16:rate=1/433 -frames:v 5 -c:v libvpx tests/clock.webm`.
 
 ## Matchday
 
@@ -37,7 +81,7 @@ The preview build only contacts local emulators. Never upload preview. Productio
 
 ## Pilot limits and moderation
 
-The free database has usage limits. This pilot loads the newest 100 messages in each persistent team-pair stand and up to 100 calls. Concurrent fixtures between the same teams share a room. The delay can miss older posts in very busy rooms. Nicknames are not verified or unique. Anonymous accounts can be replaced, so rate limits and bans are best effort.
+The free database has usage limits. This pilot loads the newest 100 messages in each persistent team-pair stand and up to 100 calls. Concurrent fixtures between the same teams share a room. The delay can miss older posts in very busy rooms. Guest nicknames are not verified or unique. Anonymous accounts can be replaced, so rate limits and bans are best effort.
 
 Administrators should check the Firestore reports collection group during matches. Review the parent message, remove abusive posts and add a bans document keyed by the offending uid to deny future requests. Delete related reports separately when resolving them. No automated moderation or retention job runs. Review usage and remove stale records before expanding beyond a small pilot.
 

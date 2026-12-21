@@ -19,3 +19,7 @@ Data includes pseudonymous identifiers and nicknames, authentication session, us
 Homepage https://nagasatyadheerajanumala.github.io/gully-cricket/
 Privacy https://nagasatyadheerajanumala.github.io/gully-cricket/privacy.html
 Support https://github.com/nagasatyadheerajanumala/gully-cricket/issues
+
+The packaged YouTube content script reads player timing, ad and pause state locally for the single supported highlights URL. Open https://www.youtube.com/watch?v=zryGpo3FQZY directly and click Gully to see a simulated crowd. Replies here stay in memory.
+
+Development branch additions require email/password sign-in for handles and leaderboard publishing. Email goes to Firebase Auth. Public identity badges and locked contest lineups are stored in Firestore. Guest chat remains available. Catch up performs topic classification on device.

@@ -830,3 +830,83 @@ summary {
     margin: 20px 0;
   }
 }
+.club,
+#lens {
+  background: #142f30;
+  border: 1px solid #325252;
+  border-radius: 14px;
+  padding: 12px;
+  margin: 9px 0;
+}
+.club summary,
+#lens summary {
+  font-weight: 750;
+  cursor: pointer;
+  color: #d6f4e7;
+  font-size: 14px;
+}
+.club button {
+  font-size: 13px;
+  margin-top: 10px;
+  padding: 10px;
+}
+.actions {
+  display: flex;
+  gap: 5px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+#squad {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  margin-top: 8px;
+}
+#squad button {
+  margin: 0;
+  background: #0d2426;
+  color: #e1eee7;
+  text-align: left;
+  font-size: 12px;
+}
+#squad button span {
+  display: block;
+  color: #94aba8;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+#squad button[aria-pressed="true"] {
+  background: #c5f663;
+  color: #11251a;
+}
+#squad button[aria-pressed="true"] span {
+  color: #294522;
+}
+#breakdown span {
+  color: #94aba8;
+  font-size: 11px;
+}
+#rankings details {
+  border-bottom: 1px solid #325252;
+  padding: 8px 0;
+}
+#lens {
+  flex-shrink: 0;
+  margin: 4px 0;
+  padding: 7px 10px;
+  max-height: 25vh;
+  overflow: auto;
+}
+#lens summary {
+  font-size: 12px;
+}
+#digest p {
+  margin: 5px 0;
+  overflow-wrap: anywhere;
+}
+#digest b {
+  color: #c5f663;
+}
+.by {
+  flex-wrap: wrap;
+}

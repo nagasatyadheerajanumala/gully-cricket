@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Gully Cricket – Match Chat",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "minimum_chrome_version": "116",
   "description": "Chat with cricket fans beside your stream. Join a match room, cheer and delay incoming banter to match your broadcast.",
   "permissions": ["sidePanel", "scripting"],
@@ -22,5 +22,11 @@
   "optional_host_permissions": [
     "https://www.willow.tv/*",
     "https://willow.tv/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/watch?v=zryGpo3FQZY*"],
+      "js": ["youtube.js"]
+    }
   ]
 }

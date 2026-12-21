@@ -6,6 +6,42 @@ service cloud.firestore {
     return room.matches('([A-Z]{2,4})-([A-Z]{2,4})-(global|analysis|banter|telugu|hindi|tamil|bengali|urdu|sinhala|kannada|malayalam|marathi)(-[a-z0-9]{1,16})?');
   }
   function line(x,n) {return x is string && x.size() <= n && x.matches('.*\\S.*');}
+  function member() {
+    return signed() && request.auth.token.firebase.sign_in_provider == 'password';
+  }
+  function me() {return /databases/$(database)/documents/profiles/$(request.auth.uid);}
+  match /handles/{handle} {
+    allow create: if member() && request.resource.data.keys().hasOnly(['uid'])
+      && request.resource.data.uid == request.auth.uid && getAfter(me()).data.handle == handle;
+  }
+  match /profiles/{uid} {
+    function valid(d){
+      return d.keys().hasOnly(['handle','team','player','tag'])
+        && d.handle.matches('[a-z][a-z0-9_]{2,17}')
+        && d.team in ['', 'IND', 'AUS', 'AFG', 'BAN', 'ENG', 'IRE', 'NZ', 'PAK', 'SA', 'SL', 'WI', 'ZIM', 'USA', 'NEP', 'NED', 'SCO', 'UAE', 'CAN', 'NAM', 'OMA', 'ITA', 'CSK', 'DC', 'GT', 'KKR', 'LSG', 'MI', 'PBKS', 'RCB', 'RR', 'SRH']
+        && d.player in ['', 'p0', 'p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'p10', 'p11', 'p12', 'p13', 'p14', 'p15', 'p16', 'p17', 'p18', 'p19', 'p20', 'p21']
+        && d.tag in ['', 'Tactician','Boundary hunter','Spin nerd','Pace fan','Keeper']
+        && getAfter(/databases/$(database)/documents/handles/$(d.handle)).data.uid == uid;
+    }
+    allow get: if member() && request.auth.uid == uid;
+    allow create: if member() && request.auth.uid == uid && valid(request.resource.data);
+    allow update: if member() && request.auth.uid == uid && request.resource.data.handle == resource.data.handle && valid(request.resource.data);
+  }
+  match /contests/dubai2025/entries/{uid} {
+    function correct(d){
+      let scores = {'p0': 61, 'p1': 20, 'p2': 12, 'p3': 49, 'p4': 47, 'p5': 27, 'p6': 29, 'p7': 25, 'p8': 25, 'p9': 33, 'p10': 25, 'p11': 107, 'p12': 0, 'p13': 58, 'p14': 38, 'p15': 11, 'p16': 47, 'p17': 2, 'p18': 25, 'p19': 33, 'p20': 33, 'p21': 0};
+      let p = d.picks;
+      return d.keys().hasOnly(['handle','picks','captain','total','at'])
+        && d.handle == get(me()).data.handle && d.at == request.time
+        && p is list && p.size() == 11 && p.toSet().size() == 11
+        && p.hasOnly(scores.keys()) && d.captain in p
+        && p.hasAny(['p0', 'p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'p10']) && p.hasAny(['p11', 'p12', 'p13', 'p14', 'p15', 'p16', 'p17', 'p18', 'p19', 'p20', 'p21'])
+        && d.total == scores[p[0]] + scores[p[1]] + scores[p[2]] + scores[p[3]] + scores[p[4]] + scores[p[5]] + scores[p[6]] + scores[p[7]] + scores[p[8]] + scores[p[9]] + scores[p[10]] + scores[d.captain];
+    }
+    allow create: if member() && request.auth.uid == uid && correct(request.resource.data);
+    allow get: if member() && request.auth.uid == uid;
+    allow list: if member() && request.query.limit <= 50;
+  }
   match /fans/{fan}/cheers/{key} {
     function voted(d) {
       let path = /databases/$(database)/documents/rooms/$(d.room)/messages/$(d.post);
@@ -34,11 +70,14 @@ service cloud.firestore {
     }
     allow list: if signed() && request.query.limit <= 100;
     allow create: if signed() && roomOK(room)
-      && request.resource.data.keys().hasOnly(['uid','nick','body','at','callAt'])
+      && request.resource.data.keys().hasOnly(['uid','nick','body','at','callAt','fan'])
       && request.resource.data.uid == request.auth.uid
       && request.resource.data.at == request.time
       && line(request.resource.data.nick,20) && line(request.resource.data.body,240)
       && (!('callAt' in request.resource.data) || (request.resource.data.callAt == request.time && request.resource.data.body.matches('🏏 My call: .+')))
+      && (!('fan' in request.resource.data) || (member()
+        && request.resource.data.fan == get(me()).data
+        && request.resource.data.nick == request.resource.data.fan.handle))
       && limited();
     function newCheer() {
       let fan = resource.data.uid;
