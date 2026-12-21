@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Gully Cricket • Match chat</title>
+    <link rel="icon" href="48.png" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <img width="36" height="36" src="48.png" alt="" /><strong>gully</strong
+        ><span>CRICKET</span
+        ><a href="privacy.html" target="_blank" rel="noopener">Privacy</a>
+      </header>
+      <section id="lobby">
+        <div class="hero">
+          <small>FREE · AD-FREE</small>
+          <h1>Who's<br />playing?</h1>
+          <p>
+            Pick the same two teams as other fans, in either order. Chat while
+            you watch.
+          </p>
+        </div>
+        <form id="join">
+          <div class="teams">
+            <label>Team A<select id="a"></select></label><b>vs</b
+            ><label>Team B<select id="b"></select></label>
+          </div>
+          <label
+            >Stand<select id="stand">
+              <option value="global">Global · All fans</option>
+              <option value="banter">Banter</option>
+              <option value="analysis">Analysis</option>
+              <option value="telugu">Telugu</option>
+            </select></label
+          >
+          <label
+            >Nickname<input
+              id="nick"
+              required
+              maxlength="20"
+              placeholder="e.g. CoverDrive"
+              autocomplete="off"
+          /></label>
+          <button id="enter">Join the stand →</button>
+          <p id="error" role="alert"></p>
+        </form>
+        <p>
+          Public rooms are shared across matches with the same teams. Keep
+          personal details out of chat. No abuse, spam or spoilers.
+        </p>
+      </section>
+      <section id="chat" hidden>
+        <div class="bar">
+          <div>
+            <small id="state" role="status"></small>
+            <h2 id="title"></h2>
+          </div>
+          <button class="ghost" id="leave">Change</button>
+        </div>
+        <label class="delay"
+          >Delay incoming chat<select
+            id="delay"
+            aria-label="Delay incoming chat"
+          ></select
+        ></label>
+        <div id="feed" role="log" aria-label="Messages"></div>
+        <div id="notice" role="status"></div>
+        <div id="quick">
+          <button>FOUR!</button><button>SIX!</button><button>HOWZAT!</button
+          ><button>😂</button>
+        </div>
+        <form id="send">
+          <input
+            id="body"
+            maxlength="240"
+            required
+            aria-label="Message"
+            placeholder="Say something…"
+            autocomplete="off"
+          /><button aria-label="Send message">↑</button>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>

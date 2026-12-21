@@ -1,0 +1,37 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function signed() { return request.auth != null && !exists(/databases/$(database)/documents/bans/$(request.auth.uid)); }
+  function roomOK(room) {
+    return room.matches('([A-Z]{2,4})-([A-Z]{2,4})-(global|analysis|banter|telugu)');
+  }
+  function line(x,n) {return x is string && x.size() <= n && x.matches('.*\\S.*');}
+  match /limits/{uid} {
+    allow create, update: if signed() && uid == request.auth.uid
+      && request.resource.data.keys().hasOnly(['at','room','id'])
+      && request.resource.data.at == request.time
+      && roomOK(request.resource.data.room)
+      && request.resource.data.id.matches('[a-zA-Z0-9]{20}')
+      && (resource == null || request.time >= resource.data.at + duration.value(3,'s'));
+  }
+  match /rooms/{room}/messages/{id} {
+    function limited() {
+      let last = getAfter(/databases/$(database)/documents/limits/$(request.auth.uid)).data;
+      return last.at == request.time && last.room == room && last.id == id;
+    }
+    allow list: if signed() && request.query.limit <= 100;
+    allow create: if signed() && roomOK(room)
+      && request.resource.data.keys().hasOnly(['uid','nick','body','at'])
+      && request.resource.data.uid == request.auth.uid
+      && request.resource.data.at == request.time
+      && line(request.resource.data.nick,20) && line(request.resource.data.body,240)
+      && limited();
+    match /reports/{uid} {
+      allow create: if signed() && uid == request.auth.uid
+        && exists(/databases/$(database)/documents/rooms/$(room)/messages/$(id))
+        && request.resource.data.keys().hasOnly(['at'])
+        && request.resource.data.at == request.time;
+    }
+  }
+ }
+}
