@@ -1,32 +1,7 @@
-import events from "./events.json";
-import { cricket } from "../sports/index.js";
-const name = (id) => cricket.roster[id].name;
-const batting = ["IND", "SL", "SL", "IND"];
-const log = events.map(
-  ([time, inning, ball, bat, bowl, runs, total, extra, out, score, lost]) => ({
-    time,
-    inning,
-    ball,
-    bat,
-    bowl,
-    runs,
-    total,
-    extra,
-    out,
-    score,
-    lost,
-    team: batting[inning],
-  }),
-);
+import { overNumber } from "./query.js";
+import { dubai } from "./fixtures.js";
 export const stamp = (t) =>
   Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
-const battingTotals = new Map();
-for (const d of log) {
-  const key = d.inning + "-" + d.bat;
-  const before = battingTotals.get(key) || 0;
-  d.milestone = [50, 100, 150].find((n) => before < n && before + d.runs >= n);
-  battingTotals.set(key, before + d.runs);
-}
 const overs = (b) => Math.floor(b / 6) + "." + (b % 6);
 const sum = (rows, key) => rows.reduce((n, d) => n + d[key], 0);
 const rate = (runs, balls) => ((runs * 6) / balls).toFixed(2);
@@ -42,12 +17,18 @@ const cite = (d) =>
   (d.inning >= 2 ? " · Super Over" : "");
 const label = (d) =>
   d.out ? "W" : d.extra ? d.total + d.extra : String(d.total);
-export function snapshot(time) {
+export function snapshot(time, fixture = dubai) {
+  const { log, roster, teams } = fixture;
+  const name = (id) => roster[id].name;
   const seen = log.filter((d) => d.time <= time);
   const last = seen.at(-1);
   if (!last) return null;
   const inning = seen.filter((d) => d.inning === last.inning);
-  const recent = inning.filter((d) => d.ball > last.ball - 12);
+  const start =
+    last.ball > 12
+      ? inning.findIndex((d) => d.ball === last.ball - 12 && !d.extra) + 1
+      : 0;
+  const recent = inning.slice(start);
   const remaining = (last.inning >= 2 ? 6 : 120) - last.ball;
   const target =
     last.inning % 2
@@ -66,7 +47,9 @@ export function snapshot(time) {
       ? "Scores level."
       : needed !== null && needed <= 0
         ? last.team + " win with " + remaining + " balls left."
-        : "Innings complete. Target " + (last.score + 1) + "."
+        : target
+          ? teams[0] + " win by " + (needed - 1) + " runs."
+          : "Innings complete. Target " + (last.score + 1) + "."
     : target
       ? needed +
         " from " +
@@ -74,7 +57,9 @@ export function snapshot(time) {
         " balls. Required rate " +
         rate(needed, remaining) +
         " per over."
-      : "Current rate " + rate(last.score, last.ball) + " per over.";
+      : !last.ball
+        ? "Waiting for a legal delivery."
+        : "Current rate " + rate(last.score, last.ball) + " per over.";
   add(
     "Match situation",
     cite(last) + ". " + pressure,
@@ -122,7 +107,7 @@ export function snapshot(time) {
   if (wicket)
     add(
       "Latest breakthrough",
-      name(wicket.bat) +
+      name(wicket.dismissed) +
         " was out " +
         wicket.out +
         " off " +
@@ -131,7 +116,7 @@ export function snapshot(time) {
         (last.score - wicket.score) +
         " runs since that wicket.",
       "wicket partnership out dismissal breakthrough bowler " +
-        name(wicket.bat),
+        name(wicket.dismissed),
       wicket,
     );
   const previousWicket = inning.slice(0, -1).findLast((d) => d.out);
@@ -163,32 +148,36 @@ export function snapshot(time) {
   );
   if (last.inning === 1) {
     const comparison = seen.findLast(
-      (d) => d.inning === 0 && d.ball <= last.ball,
+      (d) => d.inning === 0 && !d.extra && d.ball <= last.ball,
     );
-    if (comparison) {
+    if (comparison && comparison.ball === last.ball) {
       const gap = last.score - comparison.score;
       add(
         "At the same stage",
         "At " +
           overs(last.ball) +
-          " overs, India had " +
+          " overs, " +
+          teams[0] +
+          " had " +
           comparison.score +
           "/" +
           comparison.lost +
-          ". Sri Lanka are " +
+          ". " +
+          teams[1] +
+          " are " +
           (gap
             ? Math.abs(gap) + (gap > 0 ? " runs ahead" : " runs behind")
             : "level on runs") +
           " with " +
           (10 - last.lost) +
           " wickets left.",
-        "compare ahead behind same stage winning india sri lanka",
+        "compare ahead behind same stage winning " + teams.join(" "),
       );
     }
   }
   if (last.inning < 2 && last.ball >= 12) {
-    const before = inning.findLast((d) => d.ball <= last.ball - 12);
-    const prior = inning.filter((d) => d.ball > last.ball - 12);
+    const before = inning[start - 1] ?? { score: 0 };
+    const prior = recent;
     const change = last.score - (before?.score || 0);
     if (target && before && !done) {
       const old = rate(target - before.score, remaining + 12),
@@ -199,12 +188,14 @@ export function snapshot(time) {
           old +
           " to " +
           current +
-          " over the last 12 legal balls. Sri Lanka added " +
+          " over the last 12 legal balls. " +
+          teams[1] +
+          " added " +
           change +
           " and lost " +
           prior.filter((d) => d.out).length +
           " wickets.",
-        "why changed pressure rate momentum chase turning point",
+        "why changed pressure rate momentum chase turning point required",
       );
     }
   }
@@ -243,7 +234,7 @@ export function snapshot(time) {
       "why tactics field captain strategy powerplay death bowling plan",
     );
   }
-  for (const [id, p] of cricket.roster.entries()) {
+  for (const [id, p] of roster.entries()) {
     const bat = seen.filter((d) => d.bat === id && d.inning < 2),
       bowl = seen.filter((d) => d.bowl === id && d.inning < 2);
     if (!bat.length && !bowl.length) continue;
@@ -271,40 +262,67 @@ export function snapshot(time) {
       "player stats " +
         p.name +
         " " +
-        [
-          "Abhi",
-          "Gill",
-          "SKY",
-          "Tilak",
-          "Sanju",
-          "Hardik",
-          "Axar",
-          "Rana",
-          "Kuldeep",
-          "Varun",
-          "Arshdeep",
-          "Pathum",
-          "Kusal M",
-          "Kusal P",
-          "Asalanka",
-          "Kamindu",
-          "Shanaka",
-          "Janith",
-          "Hasaranga",
-          "Theekshana",
-          "Chameera",
-          "Thushara",
-        ][id],
+        (fixture.video
+          ? [
+              "Abhi",
+              "Gill",
+              "SKY",
+              "Tilak",
+              "Sanju",
+              "Hardik",
+              "Axar",
+              "Rana",
+              "Kuldeep",
+              "Varun",
+              "Arshdeep",
+              "Pathum",
+              "Kusal M",
+              "Kusal P",
+              "Asalanka",
+              "Kamindu",
+              "Shanaka",
+              "Janith",
+              "Hasaranga",
+              "Theekshana",
+              "Chameera",
+              "Thushara",
+            ][id]
+          : ""),
       seen.findLast((d) => d.inning < 2 && (d.bat === id || d.bowl === id)),
     );
   }
+  const byPair = new Map();
+  for (const d of inning) {
+    const id = d.bat + "-" + d.bowl;
+    if (!byPair.has(id)) byPair.set(id, []);
+    byPair.get(id).push(d);
+  }
+  const duels = [...byPair.values()]
+    .map((rows) => {
+      const { bat, bowl } = rows[0];
+      const balls = rows.filter((d) => d.extra !== "wd").length;
+      return {
+        title: name(bat) + " v " + name(bowl),
+        body:
+          sum(rows, "runs") +
+          " from " +
+          balls +
+          " balls · " +
+          rows.filter((d) => !d.total).length +
+          " dots · " +
+          rows.filter((d) => [4, 6].includes(d.runs)).length +
+          " boundaries",
+        source: cite(rows.at(-1)),
+        at: rows.at(-1).time,
+        bat,
+        bowl,
+        balls,
+      };
+    })
+    .sort((a, b) => b.balls - a.balls);
   const history = [];
   for (let end = 6; end <= last.ball; end += 6) {
-    const over = inning.filter(
-      (d) =>
-        (d.ball > end - 6 && d.ball <= end && !(d.extra && d.ball === end)) ||
-        (d.extra && d.ball === end - 6),
-    );
+    const over = inning.filter((d) => overNumber(d) === end / 6);
     history.push({
       over: end / 6,
       runs: sum(over, "total"),
@@ -312,6 +330,7 @@ export function snapshot(time) {
     });
   }
   return {
+    fixture,
     seen,
     notes,
     last,
@@ -319,6 +338,7 @@ export function snapshot(time) {
     source: cite(last),
     strip: recent.map(label),
     history,
+    duels,
     remaining,
     needed,
     done,
@@ -328,7 +348,10 @@ export function retrieve(notes, question) {
   const expanded = question
     .toLowerCase()
     .replace(/\b(winning|ahead)\b/g, "score chase")
-    .replace(/\b(turning point|changed|swing)\b/g, "momentum breakthrough")
+    .replace(
+      /\b(turning point|changed|swing)\b/g,
+      "changed momentum breakthrough",
+    )
     .replace(/\b(bowling|bowl)\b/g, "bowler tactics")
     .replace(/\b(batting|scored|performance)\b/g, "stats");
   const words = [...new Set(expanded.match(/[a-z]+/g) || [])].filter(
@@ -369,12 +392,15 @@ export function retrieve(notes, question) {
     .map((x) => x.note);
 }
 export function recap(state, since, team, player, count) {
+  const { roster, teams } = state.fixture;
+  const name = (id) => roster[id].name;
   const missed = state.seen.filter((d) => d.time > since);
-  const focus = cricket.roster.findIndex((p) => p.id === player);
+  const focus = roster.findIndex((p) => p.id === player);
   const clips = new Map();
   for (const d of missed) {
     const prior = clips.get(d.time);
-    const involves = focus === d.bat || focus === d.bowl;
+    const involves =
+      focus === d.bat || focus === d.bowl || focus === d.dismissed;
     const milestone = d.milestone;
     const reason = d.out
       ? "Wicket"
@@ -392,14 +418,14 @@ export function recap(state, since, team, player, count) {
     const weight =
       (involves ? 10 : 0) +
       (d.out ? 8 : milestone ? 7 : d.runs) +
-      (team === (d.out ? (d.team === "IND" ? "SL" : "IND") : d.team) ? 3 : 0) +
+      (team === (d.out ? teams.find((t) => t !== d.team) : d.team) ? 3 : 0) +
       (d.inning >= 2 ? 3 : 0) +
       (d === state.last ? 5 : 0);
     if (prior && prior.weight >= weight) continue;
     clips.set(d.time, {
       title: reason,
       body:
-        name(d.bat) +
+        name(d.out ? d.dismissed : d.bat) +
         " " +
         (d.out
           ? "out " + d.out

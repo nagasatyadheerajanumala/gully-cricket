@@ -12,6 +12,22 @@ Run `npm ci` and `node build.cjs --local`, then load `preview/` as an unpacked C
 4. Open **My recap**. Pick Pathum Nissanka and three moments. Switch to India and Kuldeep Yadav. The window totals stay constant while the focus line and clip priorities change. Select a timestamp to open YouTube.
 5. Rewind before the chase. Later deliveries should disappear. The separate historical fantasy screen deliberately reveals results when requested.
 
+## Scorebook mode
+
+The 2024 India–South Africa final and imported T20s use delivery order. The slider counts every delivery, including wides and no-balls. Overs and required rates count legal balls. **Chase** stops immediately before the first chase delivery. **Final over** jumps to 19.0 of the chase when available. **Result** intentionally reveals the finish.
+
+- **Duels** lets you filter by batter or bowler within the current innings. A citation takes you back to the latest visible delivery in that matchup.
+- **Kohli vs Rabada** and **over 18** use [direct lookup](src/analyst/query.js). These queries bypass the language model, including when the evidence is unavailable. The over chart shows completed overs only.
+- **My recap** can cover the previous 12 or 30 deliveries, a bookmark or the full match so far. The PNG includes the current score, equation, completed overs and selected moments. It can reveal results and player names. Nothing is automatically posted.
+
+### Importing a file
+
+Select a single uncompressed Cricsheet JSON file up to 2 MB in the lobby. The [reader](src/analyst/fixtures.js) supports two completed innings, 20 overs per side, six legal balls per over and 11 named players per team. Revised targets, penalty adjustments, substitutions, additional Super Overs and uncommon dismissals are outside its scope. Do not rely on it to authenticate the scoring source. Use data you are authorized to process and share.
+
+The imported scorebook stays in memory. Selecting another match discards the imported file and its recap preferences. The optional local model can receive player names and computed facts if enabled. Imported games do not connect to YouTube, public chat or hosted fantasy. The published app has not been updated with this development branch.
+
+The Barbados fixture uses [Cricsheet](https://cricsheet.org/) match 1415755 under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Only fields used by the scorebook and attribution are retained. Recreate the adapted file with `node tools/compact-match.mjs 1415755.json > src/analyst/barbados.json`.
+
 ## Where the evidence comes from
 
 ```mermaid
@@ -42,4 +58,4 @@ The [chat translator](src/translate.js) uses the browser’s [Translator API](ht
 
 ## Limits worth keeping visible
 
-This analyst covers one edited match. It cannot infer pitch conditions, field placements, player intent or an umpire’s reasoning from footage. Tactical notes are possibilities. No win probability is estimated. The local dataset includes the entire match, so the playback boundary prevents accidental spoilers in the interface, not deliberate inspection. Recap settings and bookmarks are device-local. Chat delay, the live fantasy leaderboard and YouTube timing are separate clocks.
+Only the Dubai highlights have video timing. Other scorebooks use delivery order. It cannot infer pitch conditions, field placements, player intent or an umpire’s reasoning from footage. Tactical notes are possibilities. No win probability is estimated. The local dataset includes the entire match, so the playback boundary prevents accidental spoilers in the interface, not deliberate inspection. Recap settings and bookmarks are device-local. Chat delay, the live fantasy leaderboard and YouTube timing are separate clocks.

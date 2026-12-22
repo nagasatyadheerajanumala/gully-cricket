@@ -10,10 +10,16 @@
 
 Open **Ask Gully** in the lobby and choose **Final over**. Ask how the chase changed, compare a dot with a boundary, or open **My recap** to catch up from a bookmark. The same panel can follow the supported YouTube replay. This demo uses a real scorecard and original simulated fans.
 
+### Explore a different match
+
+Switch to **2024 final · IND v SA**. Select **Chase** to reach the end of India’s innings. Ask “Kohli vs Rabada”, inspect **Duels**, or click an over to see its delivery sequence. Advance through the chase one ball at a time, then choose **My recap → Save PNG** for a shareable match card.
+
+**Import T20** opens a supported Cricsheet JSON file locally. [See the accepted format and limitations](ANALYST.md#scorebook-mode). Neither the 2024 final nor imported matches require YouTube or a Firebase account.
+
 | Feature | Engineering approach |
 | --- | --- |
-| [Ask Gully](src/analyst/local.js) | Optional on-device language model selects computed evidence. Every card links to a replay checkpoint. |
-| [Personal recaps](src/analyst/engine.js) | Device-local bookmarks, team and player preferences, three or six ranked clips and a copyable summary. |
+| [Ask Gully](src/analyst/local.js) | Optional on-device language model selects computed evidence. Citations point to a delivery or replay checkpoint. |
+| [Personal recaps](src/analyst/engine.js) | Device-local bookmarks, team and player preferences, three or six ranked moments and [PNG export](src/analyst/card.js). |
 | [Multilingual banter](src/translate.js) | Choose a source and target language under Catch up & translate, then translate a visible post on demand. |
 | [Live competitions](operator/publish.mjs) | A separate trusted publisher scores immutable team entries from authorized cumulative snapshots. No live feed is connected. |
 | [Sports formats](src/sports/formats.js) | Cricket, football and basketball scoring. Football and basketball practice rosters are fictional. Video synchronization remains cricket-specific. |
