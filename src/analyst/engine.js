@@ -1,3 +1,4 @@
+import { historyText } from "../history/index.js";
 import { overNumber } from "./query.js";
 import { dubai } from "./fixtures.js";
 export const stamp = (t) =>
@@ -311,7 +312,8 @@ export function snapshot(time, fixture = dubai) {
           rows.filter((d) => !d.total).length +
           " dots · " +
           rows.filter((d) => [4, 6].includes(d.runs)).length +
-          " boundaries",
+          " boundaries. " +
+          historyText(fixture, bat, bowl),
         source: cite(rows.at(-1)),
         at: rows.at(-1).time,
         bat,

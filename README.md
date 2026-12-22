@@ -2,7 +2,19 @@
 
 **Can you explain a chase without spoiling the next delivery?** Gully pairs a Chrome side panel with a cricket analyst, personal highlight recaps and fan chat.
 
-> Development branch · Unverified and not deployed. The published site still runs an earlier version.
+> Development branch · Tested locally with Chromium and Firebase emulators. The published site still runs an earlier version.
+
+<p>
+  <img src="showcase/watch.png" width="30%" alt="Choose teams and delay in Watch">
+  <img src="showcase/stand.png" width="35%" alt="Simulated final-over chat with predictions and reactions">
+  <img src="showcase/history.png" width="30%" alt="Kohli against Rabada before the 2024 final">
+</p>
+
+## Settle a debate in the stand
+
+Open **Duels** while chatting, search for Kohli, choose Rabada and filter to **Before 2024 final**. In the indexed matches Kohli had scored 15 off 16 against Rabada. Use **Insert stats into draft** to add the numbers to your message. Edit it and press Send when ready.
+
+**Analyst → Head to head** also works offline. Explore 242 India men's T20Is through September 26, 2025 by phase or match. The separate explorer includes later results by default. Built-in replay comparisons automatically exclude match day and everything after it. [Coverage, attribution and rebuild guide](src/history/README.md).
 
 [Walk through the analyst](ANALYST.md) · [Read the model card](MODEL_CARD.md) · [Host a competition](operator/README.md) · [Contribute a sport](CONTRIBUTING.md)
 
@@ -100,9 +112,10 @@ Use Node 24, Java 21+, Firebase CLI and Playwright Chromium for local developmen
 ```sh
 npm ci
 npx playwright install chromium
-node build.cjs --local
-firebase emulators:exec --only auth,firestore --project demo-gully "npm test"
+npm run verify
 ```
+
+For a quick offline check, run `npm run test:unit` after installing dependencies. The full [verification workflow](.github/workflows/verify.yml) also exercises the unpacked extension, fan registration, room isolation, score integrity and contest deadlines. Permission errors are expected in tests that attempt forbidden writes. Set `GULLY_CAPTURE` to a directory to save panel screenshots during verification.
 
 The default build uses Firebase emulators. Never distribute preview. [Release configuration and security](SECURITY.md) explains how to build for your own project without publishing credentials or replacing the live Pages snapshot.
 

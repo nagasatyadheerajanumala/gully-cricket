@@ -1,6 +1,6 @@
-import events from "./events.json";
+import events from "./events.json" with { type: "json" };
 import { cricket } from "../sports/index.js";
-import final from "./barbados.json";
+import final from "./barbados.json" with { type: "json" };
 
 function indexMatch(fixture) {
   const runs = new Map();

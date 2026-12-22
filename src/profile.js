@@ -38,8 +38,10 @@ export function fanProfile(connect, teams) {
     $("nick").readOnly = !!profile;
     if (profile) $("nick").value = profile.handle;
   }
-  async function action(fn) {
-    $("fanPanel").inert = true;
+  async function action(fn, clearPassword = true) {
+    const controls = $("fanPanel").querySelectorAll("input,select,button");
+    for (const el of controls) el.disabled = true;
+    $("fanPanel").setAttribute("aria-busy", "true");
     status.textContent = "One moment…";
     try {
       const message = await fn();
@@ -53,13 +55,16 @@ export function fanProfile(connect, teams) {
             ? "Handle unavailable or profiles disabled. Try another name."
             : "Could not finish. Check your connection and account details.";
     } finally {
-      $("fanPanel").inert = false;
-      $("password").value = "";
+      for (const el of controls) el.disabled = false;
+      $("fanPanel").setAttribute("aria-busy", "false");
+      if (clearPassword) $("password").value = "";
     }
   }
-  $("fanPanel").ontoggle = () => {
-    if ($("fanPanel").open) action(async () => {});
-  };
+  // React before the next user input task. The toggle event can arrive after a submit.
+  new MutationObserver(() => {
+    if ($("fanPanel").open) action(async () => {}, false);
+    else $("password").value = "";
+  }).observe($("fanPanel"), { attributeFilter: ["open"] });
   $("credentials").onsubmit = (e) => {
     e.preventDefault();
     const create = e.submitter?.id === "register";

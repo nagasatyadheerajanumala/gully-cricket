@@ -512,3 +512,6 @@ languagesMenu(render);
 liveClub(account);
 
 import { sidepanel } from "./sidepanel.js";
+
+import { explorer } from "./history/explorer.js";
+explorer($("historyLab"));

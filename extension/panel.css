@@ -354,3 +354,26 @@
     margin-block: 4px;
   }
 }
+.native #inStand {
+  width: min(96vw, 490px);
+  max-width: none;
+  max-height: 94dvh;
+  overflow: auto;
+  text-align: left;
+  border-radius: 18px;
+  background: #0b1e1f;
+  padding: 10px;
+}
+.native #backToChat {
+  font-size: 13px;
+  padding: 8px 12px;
+}
+.native #watchBar button:first-child {
+  flex: 1.5;
+}
+.native #watchBar button:nth-child(2) {
+  flex: 1.25;
+}
+.native #chat.paused #lookup {
+  display: none;
+}

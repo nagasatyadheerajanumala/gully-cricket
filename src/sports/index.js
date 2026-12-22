@@ -1,5 +1,5 @@
 import { formats } from "./formats.js";
-import roster from "./dubai.json";
+import roster from "./dubai.json" with { type: "json" };
 export const cricket = {
   id: "dubai2025",
   title: "India v Sri Lanka",

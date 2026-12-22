@@ -1,3 +1,4 @@
+import { explorer } from "./history/explorer.js";
 const $ = (id) => document.getElementById(id);
 const native = location.protocol === "chrome-extension:";
 const origins = ["https://www.willow.tv/*", "https://willow.tv/*"];
@@ -71,7 +72,7 @@ function setupLobby() {
   bar.setAttribute("aria-label", "Gully sections");
   const groups = [
     ["Watch", ["recent", "ticket", "join"]],
-    ["Analyst", ["studio"]],
+    ["Analyst", ["historyLab", "studio"]],
     ["Fantasy", ["league", "liveClub"]],
     ["Profile", ["fanPanel"]],
   ];
@@ -197,11 +198,37 @@ export function sidepanel() {
   const feed = $("feed");
   const actions = document.createElement("div");
   actions.id = "watchBar";
-  actions.innerHTML = `<button id="hold" aria-pressed="false">Ⅱ Hold chat</button><button id="compact" aria-pressed="false">Focus</button><button id="math" aria-expanded="false">Chase</button>`;
+  actions.innerHTML = `<button id="hold" aria-pressed="false">Ⅱ Hold chat</button><button id="compact" aria-pressed="false">Focus</button><button id="math" aria-expanded="false">Chase</button><button id="lookup">Duels</button>`;
+  const dialog = document.createElement("dialog");
+  dialog.id = "inStand";
+  dialog.setAttribute("aria-label", "Player duels");
+  dialog.innerHTML =
+    '<button id="backToChat">← Back to chat</button><div id="lookupBody"></div>';
+  document.body.append(dialog);
+  const history = $("lookupBody");
+  explorer(history, {
+    insert: (text) => {
+      const input = $("body");
+      const combined = [input.value.trimEnd(), text].filter(Boolean).join(" ");
+      if (combined.length > input.maxLength) return false;
+      input.value = combined;
+      dialog.close();
+      input.focus();
+      input.setSelectionRange(combined.length, combined.length);
+      return true;
+    },
+  });
+  actions.querySelector("#lookup").onclick = () => {
+    dialog.showModal();
+    history.shadowRoot.querySelector("details").open = true;
+    dialog.scrollTop = 0;
+  };
+  $("backToChat").onclick = () => dialog.close();
+
   const calculator = document.createElement("div");
   calculator.id = "chase";
   calculator.hidden = true;
-  calculator.innerHTML = `<div><label>Runs needed<input id="runs" type="number" min="1" max="999" inputmode="numeric"></label><label>Balls left<input id="left" type="number" min="1" max="600" inputmode="numeric"></label></div><p id="rates" role="status">Enter the equation from your stream.</p><div id="outcomes"></div><button class="ghost" id="undoBall">Undo</button><button class="ghost" id="clearBalls">Reset</button>`;
+  calculator.innerHTML = `<div><label>Runs needed<input id="chaseRuns" type="number" min="1" max="999" inputmode="numeric"></label><label>Balls left<input id="left" type="number" min="1" max="600" inputmode="numeric"></label></div><p id="rates" role="status">Enter the equation from your stream.</p><div id="outcomes"></div><button class="ghost" id="undoBall">Undo</button><button class="ghost" id="clearBalls">Reset</button>`;
   $("feed").before(actions, calculator);
   $("feed").tabIndex = 0;
   const jump = document.createElement("button");
@@ -210,7 +237,7 @@ export function sidepanel() {
   feed.after(jump);
   let stack = [];
   function calculate() {
-    const runs = $("runs").valueAsNumber,
+    const runs = $("chaseRuns").valueAsNumber,
       left = $("left").valueAsNumber;
     const valid =
       [runs, left].every(Number.isInteger) &&
@@ -229,7 +256,7 @@ export function sidepanel() {
     for (const b of $("outcomes").children) b.disabled = !valid;
     $("undoBall").disabled = !stack.length;
   }
-  for (const id of ["runs", "left"])
+  for (const id of ["chaseRuns", "left"])
     $(id).oninput = () => {
       stack = [];
       calculate();
@@ -238,7 +265,7 @@ export function sidepanel() {
     const b = document.createElement("button");
     b.textContent = n === 0 ? "Dot" : "+" + n;
     b.onclick = () => {
-      const runs = $("runs").valueAsNumber,
+      const runs = $("chaseRuns").valueAsNumber,
         left = $("left").valueAsNumber;
       stack.push([runs, left]);
       if (runs <= n || left === 1) {
@@ -252,7 +279,7 @@ export function sidepanel() {
         $("undoBall").disabled = false;
         return;
       }
-      $("runs").value = runs - n;
+      $("chaseRuns").value = runs - n;
       $("left").value = left - 1;
       calculate();
     };
@@ -260,13 +287,13 @@ export function sidepanel() {
   }
   $("undoBall").onclick = () => {
     if (stack.length) {
-      [$("runs").value, $("left").value] = stack.pop();
+      [$("chaseRuns").value, $("left").value] = stack.pop();
       calculate();
     }
   };
   $("clearBalls").onclick = () => {
     stack = [];
-    $("runs").value = $("left").value = "";
+    $("chaseRuns").value = $("left").value = "";
     calculate();
   };
   calculate();
@@ -275,7 +302,7 @@ export function sidepanel() {
     $("math").setAttribute("aria-expanded", !calculator.hidden);
     if (!calculator.hidden) {
       $("lens").open = false;
-      $("runs").focus();
+      $("chaseRuns").focus();
     }
   };
   $("lens").addEventListener("toggle", () => {
@@ -305,6 +332,7 @@ export function sidepanel() {
     if (
       $("chat").hidden ||
       $("share").open ||
+      dialog.open ||
       e.altKey ||
       e.metaKey ||
       e.ctrlKey ||
@@ -345,6 +373,7 @@ export function sidepanel() {
   };
   return {
     reset() {
+      dialog.close();
       if (paused) $("hold").click();
       focus(false);
       $("clearBalls").click();
