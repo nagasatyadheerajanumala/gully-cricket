@@ -1,34 +1,68 @@
-const fs = require("node:fs"),
-  { execFileSync } = require("node:child_process");
-const local = process.argv.includes("--local");
-const config = local
-  ? { projectId: "demo-gully", apiKey: "demo-only", appId: "demo" }
-  : require("./firebase-web.json");
-if (!local && (!config.apiKey || !config.projectId || !config.appId))
-  throw Error("Missing web configuration");
-const dir = local ? "preview" : "dist";
+const fs = require("node:fs");
+const path = require("node:path");
+const { execFileSync } = require("node:child_process");
+const production = process.argv.includes("--production");
+if (production && process.argv.includes("--local"))
+  throw Error("Choose one build target");
+let config = { projectId: "demo-gully", apiKey: "demo-only", appId: "demo" };
+if (production) {
+  const file = process.env.GULLY_WEB_CONFIG || "firebase-web.json";
+  if (!fs.existsSync(file))
+    throw Error(
+      "Supply a Firebase Web configuration as described in SECURITY.md",
+    );
+  const input = JSON.parse(fs.readFileSync(file, "utf8"));
+  if (
+    !input ||
+    typeof input !== "object" ||
+    Object.keys(input).some((k) => !Object.hasOwn(config, k)) ||
+    Object.keys(config).some(
+      (k) =>
+        typeof input[k] !== "string" ||
+        !input[k].trim() ||
+        input[k].startsWith("REPLACE_"),
+    )
+  )
+    throw Error(
+      "Expected only projectId, apiKey and appId for a Firebase Web app",
+    );
+  config = input;
+}
+const dir = production ? "dist" : "preview";
+const website = ["index.html", "style.css", "privacy.html", "48.png", "app.js"];
+const files = [
+  ...website,
+  "16.png",
+  "128.png",
+  "manifest.json",
+  "panel.css",
+  "worker.js",
+  "youtube.js",
+];
 fs.mkdirSync(dir, { recursive: true });
-fs.cpSync("extension", dir, { recursive: true });
+for (const name of files) {
+  if (name !== "app.js")
+    fs.copyFileSync(path.join("extension", name), path.join(dir, name));
+}
 require("esbuild").buildSync({
   entryPoints: ["src/main.js"],
   bundle: true,
   minify: true,
-  outfile: dir + "/app.js",
-  define: { CONFIG: JSON.stringify(config), LOCAL: String(local) },
+  outfile: path.join(dir, "app.js"),
+  define: { CONFIG: JSON.stringify(config), LOCAL: String(!production) },
 });
-if (!local) {
-  fs.mkdirSync("docs", { recursive: true });
-  for (const f of [
-    "index.html",
-    "app.js",
-    "privacy.html",
-    "style.css",
-    "48.png",
-  ])
-    fs.copyFileSync(dir + "/" + f, "docs/" + f);
-  execFileSync(
-    "zip",
-    ["-q", "-X", "../gully-cricket.zip", ...fs.readdirSync(dir)],
-    { cwd: dir },
-  );
+if (production) {
+  // Always start a fresh archive. Updating an older ZIP could retain removed files.
+  const archive = path.resolve("gully-cricket.zip");
+  const temp = fs.mkdtempSync(path.resolve(".package-"));
+  try {
+    const next = path.join(temp, "extension.zip");
+    execFileSync("zip", ["-q", "-X", next, ...files], { cwd: dir });
+    fs.renameSync(next, archive);
+  } finally {
+    fs.rmSync(temp, { recursive: true, force: true });
+  }
+  fs.mkdirSync("web-build", { recursive: true });
+  for (const name of website)
+    fs.copyFileSync(path.join(dir, name), path.join("web-build", name));
 }

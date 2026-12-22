@@ -93,7 +93,7 @@ On desktop web, open Willow and use Pop out chat for a compact companion window.
 
 ## Install and test
 
-Chrome 116 or newer. Download the release ZIP, extract it and select the extracted directory with **Load unpacked** in developer mode at chrome://extensions. Alternatively run npm ci and npm run build, then load dist.
+Chrome 116 or newer. Download the release ZIP, extract it and select the extracted directory with **Load unpacked** in developer mode at chrome://extensions. For this branch, run npm ci and npm run build, then load preview.
 
 Use Node 24, Java 21+, Firebase CLI and Playwright Chromium for local development.
 
@@ -104,7 +104,7 @@ node build.cjs --local
 firebase emulators:exec --only auth,firestore --project demo-gully "npm test"
 ```
 
-The preview build only contacts local emulators. Never upload preview. Production builds generate docs for GitHub Pages and gully-cricket.zip for Chrome. firebase-web.json contains public client configuration. Keep administrative credentials out of this repository.
+The default build uses Firebase emulators. Never distribute preview. [Release configuration and security](SECURITY.md) explains how to build for your own project without publishing credentials or replacing the live Pages snapshot.
 
 ## Pilot limits and moderation
 

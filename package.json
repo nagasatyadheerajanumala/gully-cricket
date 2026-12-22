@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "test": "node --test tests/*.test.cjs",
-    "build": "node build.cjs"
+    "build": "node build.cjs",
+    "build:release": "node build.cjs --production"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^5.0.2",
