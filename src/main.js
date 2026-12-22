@@ -132,7 +132,18 @@ const account = fanProfile(() => {
 }, teams);
 league(account);
 let identity = null;
+const panel = sidepanel();
+const drafts = new Map();
+function rememberDraft() {
+  if (!panel || preview || !room || $("chat").hidden) return;
+  const key = uid + ":" + room;
+  if ($("body").value.trim() && !busy)
+    drafts.set(key, { body: $("body").value, calling });
+  else drafts.delete(key);
+}
 function reset() {
+  rememberDraft();
+  panel?.reset();
   identity = null;
   $("lens").open = false;
   $("digest").replaceChildren();
@@ -244,6 +255,12 @@ $("join").onsubmit = async (e) => {
     $("lobby").hidden = true;
     $("chat").hidden = false;
     $("state").textContent = "Connecting";
+    const draft = drafts.get(uid + ":" + room);
+    if (draft) {
+      setCalling(draft.calling);
+      $("body").value = draft.body;
+      drafts.delete(uid + ":" + room);
+    }
     match.start({ uid, room, db, nick: activeNick, delay: delayMs });
     stop = onSnapshot(
       query(
@@ -286,6 +303,7 @@ function delayMs() {
 }
 function render() {
   clearTimeout(timer);
+  const anchor = panel?.before(match.view());
   const feed = $("feed"),
     bottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 50;
   let next = Infinity;
@@ -307,6 +325,7 @@ function render() {
       at = m.at.toMillis();
     const article = element("article", ""),
       by = element("div", "");
+    article.dataset.post = m.id;
     by.className = "by";
     by.append(
       element(
@@ -383,6 +402,7 @@ function render() {
         article.append(button);
       }
     } else article.append(element("div", m.body));
+    if (mine) article.classList.add("own");
     translation(article, m.body);
     match.decorate(article, m);
     items.push(article);
@@ -401,6 +421,7 @@ function render() {
     items.push(welcome);
   }
   feed.replaceChildren(...items);
+  panel?.after(match.view(), anchor);
   if (bottom && match.view() === "chat") feed.scrollTop = feed.scrollHeight;
 }
 $("delay").onchange = () => {
@@ -489,3 +510,5 @@ import { languagesMenu, translation } from "./translate.js";
 import { liveClub } from "./live.js";
 languagesMenu(render);
 liveClub(account);
+
+import { sidepanel } from "./sidepanel.js";

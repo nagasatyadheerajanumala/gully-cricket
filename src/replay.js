@@ -1,3 +1,4 @@
+import { insightRail } from "./replay-insights.js";
 import { analyst } from "./analyst/panel.js";
 import { balls } from "./balls.js";
 import { chatter } from "./banter.js";
@@ -111,11 +112,28 @@ export function watchReplay() {
  form button,#catch{background:var(--mint);color:#121c10;font-weight:700;padding:10px}
  #catch{position:absolute;right:14px;bottom:120px}footer nav{gap:4px}footer nav button{padding:6px 8px}
  @media(max-height:560px){header,footer{padding:6px 12px}#match{margin:3px 0;padding:2px 0}footer nav{display:none}}
+ #transport{padding:7px 12px;background:#101f21;justify-content:space-between}
+ #transport button{color:#cde4dc;background:#203839;padding:7px 10px}
+ #transport button[aria-pressed=true]{color:#c5f663}
+ #transport button:disabled{opacity:.45;cursor:default}
+ #insight{padding:7px 14px 10px;background:#102528;border-bottom:1px solid #264541;line-height:1.45;color:#d5e7e1;font-size:12px}
+ #moment{display:block;border-left:2px solid #c5f663;padding-left:8px}
+ #analyst{min-height:0;flex:0 1 auto;overflow:auto}
+ #feed{min-height:78px;overflow-anchor:none}
+ #feed article>div>aside{border:0}
+ #feed article{margin:10px 0}
+ #feed article div div{margin-top:2px}
+ #feed article nav button{padding-block:5px}
+ :focus-visible{outline:2px solid #a9cffa;outline-offset:2px}
+ #catch{position:static;align-self:center;padding:5px 14px;margin:3px 0}
+ @media(max-width:360px){header,footer{padding:10px}#score{font-size:20px}#detail{font-size:12px}#transport button{padding-inline:7px}}
  </style><section>
  <header><aside><nav><img src="48.png"><strong>Gully</strong><small>Simulated fans</small></nav><button id="exit">Lobby ↗</button></aside>
  <aside id="match"><small id="stage"></small><time id="status"></time></aside>
  <aside><nav><span id="score"></span><small id="over"></small></nav><span id="detail"></span></aside>
  <aside><span id="pair"></span><small>IND v SL</small></aside></header>
+ <nav id="transport"><button id="revisit" title="Go back to seven seconds before the latest scoring checkpoint">↶ Rewatch moment</button><button id="toggleInsight">Insights on</button></nav>
+ <div id="insight"><span id="moment"></span></div>
  <div id="analyst"></div><div id="feed" aria-label="Simulated match chat" tabindex="0"></div><button id="catch" hidden>Latest ↓</button>
  <footer><nav><button id="team" title="Switch your team"></button><button>🔥</button><button>😂</button><button>👏</button><button>6️⃣</button><small>Only here</small></nav>
  <form><input maxlength="200" aria-label="Local message" placeholder="Join the banter…"><button>Send</button></form></footer></section>`;
@@ -123,11 +141,13 @@ export function watchReplay() {
     feed = $("#feed"),
     input = $("input");
   let time = 0,
-    side = 0,
+    side = localStorage.getItem("gully.replaySide") === "1" ? 1 : 0,
     reply = "",
     last,
     closed = false,
     following = true;
+  const illuminate = insightRail(root);
+  const resume = document.getElementById("resumeReplay");
   const syncAnalysis = analyst($("#analyst"));
   const chats = [...messages];
   const latest = () => {
@@ -143,6 +163,7 @@ export function watchReplay() {
   $("#team").textContent = teams[side];
   $("#team").onclick = () => {
     $("#team").textContent = teams[(side = 1 - side)];
+    localStorage.setItem("gully.replaySide", String(side));
   };
   function add(m) {
     const { ball, user, t, text, side, reply: parent } = m;
@@ -229,6 +250,7 @@ export function watchReplay() {
   function detach() {
     if (host.isConnected) syncAnalysis.away();
     host.remove();
+    document.getElementById("app").inert = false;
   }
   window.addEventListener("pagehide", () => {
     if (host.isConnected) syncAnalysis.away();
@@ -236,38 +258,61 @@ export function watchReplay() {
   $("#exit").onclick = () => {
     closed = true;
     detach();
+    resume.hidden = false;
+    resume.focus();
   };
+  let pollTimer,
+    cycle = 0;
+  function restart() {
+    cycle++;
+    closed = false;
+    resume.hidden = true;
+    clearTimeout(pollTimer);
+    poll();
+  }
+  resume.onclick = restart;
+  document.getElementById("openReplay").addEventListener("click", restart);
+  const resize = new ResizeObserver(() => {
+    if (following && host.isConnected) latest();
+  });
+  resize.observe(feed);
   async function poll() {
+    const run = cycle;
     try {
       const [tab] = await chrome.tabs.query({
         active: true,
         currentWindow: true,
       });
       const state = await chrome.tabs.sendMessage(tab.id, "gully-clock");
+      if (run !== cycle) return;
       if (!state || closed || !document.querySelector("#chat").hidden) {
         detach();
         return;
       }
 
       if (!host.isConnected) {
+        document.getElementById("app").inert = true;
         document.body.append(host);
         latest();
       }
 
       for (const part of root.querySelectorAll(
-        "#match, #match ~ aside, #analyst, #feed, footer",
+        "#match, #match ~ aside, #analyst, #feed, footer, #transport",
       ))
         part.hidden = !!state.waiting;
       if (state.waiting) {
         $("#match").hidden = false;
+        $("#insight").style.display = "none";
         $("#stage").textContent = "";
         $("#status").textContent = "Waiting for match";
         $("#catch").hidden = true;
         return;
       }
+      $("#insight").style.display = "";
       const jump = Math.abs(time - state.time) > 2;
       if (jump) cancel();
       time = state.time;
+      illuminate(time, tab.id);
       syncAnalysis(time);
       const scores = scoreboard(time);
       ["score", "over", "pair", "detail", "stage"].forEach(
@@ -277,9 +322,10 @@ export function watchReplay() {
         (state.paused ? "Ⅱ Paused" : "● Synced") + "  " + clock(time);
       draw(jump);
     } catch {
-      detach();
+      if (run === cycle) detach();
     } finally {
-      if (!closed) setTimeout(poll, host.isConnected ? 300 : 1000);
+      if (!closed && run === cycle)
+        pollTimer = setTimeout(poll, host.isConnected ? 300 : 1000);
     }
   }
   poll();

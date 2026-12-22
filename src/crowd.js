@@ -11,6 +11,7 @@ export function toggleCrowd() {
   return true;
 }
 export function celebrate(strength) {
+  if (document.querySelector("#chat.paused,#chat.concentrate")) return;
   const pulse = document.getElementById("pulse");
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     pulse.animate(

@@ -7,3 +7,16 @@ node_modules/
 preview/
 dist/
 *-debug.log*
+
+# Local operator credentials and private data
+*.pem
+*.p12
+*.key
+*.pfx
+*service-account*.json
+*serviceAccount*.json
+*firebase-adminsdk*.json
+application_default_credentials.json
+secrets/
+private-data/
+firebase-export-*/

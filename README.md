@@ -6,6 +6,15 @@
 
 [Walk through the analyst](ANALYST.md) · [Read the model card](MODEL_CARD.md) · [Host a competition](operator/README.md) · [Contribute a sport](CONTRIBUTING.md)
 
+## Watching in Chrome
+
+Open Gully from the Chrome toolbar beside your broadcast. **Watch** puts the room picker first. **Find teams on Willow** uses optional Willow access to suggest two teams from the current page title or first heading. Confirm the pairing before joining. It does not identify the tournament or distinguish simultaneous fixtures. Choose a crew name to separate rooms.
+
+- **Hold chat** hides the feed until you resume. New messages still arrive. **Focus** keeps the chat and composer visible with fewer controls. Unsent drafts are remembered in panel memory by account and stand.
+- **Chase** is a manual next-ball calculator. Enter runs required and legal balls left. Each tap consumes one legal ball. Use Undo or edit the equation for extras. No results are posted.
+- Press **/** to focus the composer or **End** to catch up while focus is in the chat panel outside an input.
+- On the supported YouTube replay, **Rewatch moment** seeks to seven seconds before the latest edited checkpoint. **Insights** toggles a computed match fact. The replay and public rooms are separate.
+
 ## Start with the final over
 
 Open **Ask Gully** in the lobby and choose **Final over**. Ask how the chase changed, compare a dot with a boundary, or open **My recap** to catch up from a bookmark. The same panel can follow the supported YouTube replay. This demo uses a real scorecard and original simulated fans.
@@ -64,7 +73,7 @@ A free, ad-free cricket community built for fun. No sponsorship placements, subs
 
 ## YouTube replay
 
-Load the unpacked extension, open [the ACC highlights directly](https://www.youtube.com/watch?v=zryGpo3FQZY&t=1030s) and click Gully in Extensions. Refresh once if arriving via in-site navigation. Press T in the player for theater mode. Lobby exits the simulation until you reopen the panel.
+Load the unpacked extension, open [the ACC highlights directly](https://www.youtube.com/watch?v=zryGpo3FQZY&t=1030s) and click Gully in Extensions. Refresh once if arriving via in-site navigation. Press T in the player for theater mode. Lobby exits the simulation. Select Back to the YouTube replay in Watch to return while the supported video is active.
 
 This one video has original scripted crowd exchanges keyed to approximate moments in the edit. Scores are snapshots for selected deliveries, not continuous live scoring. Selected and reformatted from [Cricsheet](https://cricsheet.org/) match 1496937 under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). No footage is included. The tiny blank test fixture was created with `ffmpeg -f lavfi -i color=size=16x16:rate=1/433 -frames:v 5 -c:v libvpx tests/clock.webm`.
 

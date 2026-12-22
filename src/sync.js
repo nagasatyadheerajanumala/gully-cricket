@@ -79,6 +79,7 @@ export function makeSync(render) {
             func: playerClock,
           });
           if (g !== version) return;
+          const previousDelay = hold ? Infinity : offset;
           if (!s || s.edge < previous?.edge - 1) live = false;
           const seconds = lag(s, previous);
           if (seconds !== null) live = true;
@@ -96,7 +97,7 @@ export function makeSync(render) {
               ? "Playback paused • chat held"
               : "Willow +" + offset / 1000 + "s • manual delay added";
           }
-          render();
+          if (previousDelay !== (hold ? Infinity : offset)) render();
         } catch (e) {
           if (g === version) {
             hold = true;
@@ -111,7 +112,7 @@ export function makeSync(render) {
       }
       if (g !== version) return;
       interval = setInterval(() => {
-        if (until && Date.now() > until) {
+        if (!hold && until && Date.now() > until) {
           hold = true;
           render();
         }

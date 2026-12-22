@@ -1,0 +1,356 @@
+/* Chrome's side panel owns the viewport. Leave the companion site's layout alone. */
+.native {
+  --lime: #c5f663;
+  --ink: #091919;
+  --muted: #a2bcb7;
+  --line: #274543;
+  --surface: #122c2c;
+}
+.native body {
+  display: block;
+  background: var(--ink);
+}
+.native #app,
+.native #app:has(#chat:not([hidden])) {
+  display: block;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  border: none;
+  border-radius: 0;
+  overflow: hidden;
+  box-shadow: none;
+}
+.native #app .poster,
+.native #app .offStage,
+.native #app:has(#chat:not([hidden])) header {
+  display: none;
+}
+.native #app .panel {
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  background: var(--ink);
+}
+.native header {
+  padding: 13px 15px;
+  border: 0;
+}
+.native header strong {
+  font-size: 26px;
+}
+.native header img {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+}
+.native header a {
+  color: var(--muted);
+  font-size: 11px;
+}
+.native #app #lobby {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  margin: 0;
+  padding: 0 14px 24px;
+  scrollbar-width: thin;
+}
+.native #destinations {
+  display: flex;
+  gap: 3px;
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  background: var(--ink);
+  padding: 3px 0 11px;
+}
+.native #destinations button {
+  flex: 1;
+  border-radius: 10px;
+  color: #adc7c2;
+  background: #152f2f;
+  padding: 9px 2px;
+  font-size: 12px;
+}
+.native #destinations button[aria-pressed="true"] {
+  background: var(--lime);
+  color: var(--ink);
+}
+.native .matchHero,
+.native #ticket {
+  position: relative;
+  padding: 15px;
+  border-radius: 18px;
+  border: 1px solid #345752;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 100% 10%, #305947 0%, transparent 64%), #12302f;
+}
+.native .matchHero::after {
+  content: "";
+  width: 165px;
+  height: 165px;
+  position: absolute;
+  top: -67px;
+  right: -59px;
+  pointer-events: none;
+  border: 1px solid #8cbe8829;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 15px #91c49110,
+    0 0 0 32px #91c4910c,
+    0 0 0 52px #91c4910b;
+}
+.native #duo {
+  letter-spacing: -1px;
+  font-size: clamp(23px, 8vw, 36px);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.native .matchHero p {
+  margin: 4px 0 0;
+  color: #d0e6dd;
+}
+.native #recognition:empty,
+.native #error:empty {
+  display: none;
+}
+.native #recognize {
+  margin-top: 12px;
+  padding: 8px 11px;
+  font-size: 12px;
+  color: #d3f1ce;
+  border: 1px solid #50745f;
+  background: #102a24;
+}
+.native #settings h2 {
+  display: none;
+}
+.native #join label {
+  font-size: 12px;
+  margin-top: 10px;
+}
+.native :is(input, select) {
+  border-radius: 10px;
+  font-size: 14px;
+  padding: 10px;
+  background: #102524;
+}
+.native #join .teams b {
+  margin-top: 26px;
+}
+.native #join .delay {
+  margin: 6px 0;
+  padding: 5px 0;
+  background: none;
+  justify-content: space-between;
+}
+.native #join .delay select {
+  margin: 0;
+}
+.native #alias {
+  margin-top: 4px;
+  font-size: 12px;
+}
+.native #join:has(#nick[readonly]) #alias {
+  display: none;
+}
+.native #enter {
+  margin: 3px 0;
+  padding: 12px;
+}
+.native #recent:empty {
+  display: none;
+}
+.native #previews {
+  display: grid;
+  gap: 7px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.native #previews small {
+  color: var(--muted);
+  font-size: 10px;
+}
+.native #previews :is(button, a) {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  background: #173433;
+  color: #e4f3eb;
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+  margin: 0;
+  padding: 11px 12px;
+  border-radius: 10px;
+}
+.native #previews span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.native #chat {
+  display: flex;
+  min-height: 0;
+  padding: 10px 12px;
+  overflow: auto;
+}
+.native #chat .bar {
+  justify-content: space-between;
+  background: none;
+  padding: 0;
+}
+.native #title {
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+.native #state {
+  font-size: 10px;
+}
+.native #chat .delay {
+  margin: 6px 0;
+}
+.native #views {
+  padding: 3px 0 5px;
+  border: none;
+}
+.native #views button {
+  padding: 7px 1px;
+  font-size: 12px;
+}
+.native #lens {
+  margin: 0;
+  padding: 6px 10px;
+}
+.native #watchBar,
+.native #outcomes,
+.native #chase > div {
+  display: flex;
+  gap: 5px;
+}
+.native #watchBar {
+  margin: 6px 0;
+}
+.native #watchBar button,
+.native #outcomes button {
+  flex: 1;
+  color: #d4e8e2;
+  background: #193636;
+  border-radius: 8px;
+  padding: 7px 2px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.native #watchBar [aria-pressed="true"],
+.native #math[aria-expanded="true"] {
+  background: #c5f663;
+  color: #102426;
+}
+.native #watchBar #hold[aria-pressed="true"] {
+  background: #ffab86;
+  color: #30180b;
+}
+.native #chase {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px;
+  background: #102524;
+}
+.native #chase label {
+  flex: 1;
+  margin: 0;
+  font-size: 11px;
+}
+.native #chase input {
+  padding: 6px;
+  background: var(--ink);
+}
+.native #rates {
+  margin: 6px 0;
+  font-size: 13px;
+  font-weight: 650;
+}
+.native #feed {
+  position: relative;
+  overflow-anchor: none;
+  scrollbar-width: thin;
+  border-block: 1px solid var(--line);
+  min-height: 90px;
+  overscroll-behavior: contain;
+}
+.native #feed article {
+  padding: 10px 1px;
+}
+.native #feed article.favourite {
+  padding-left: 8px;
+}
+.native #feed article.own {
+  border-left: 2px solid #729746;
+  padding-left: 9px;
+}
+.native #feed article .by {
+  gap: 3px;
+  line-height: 1.35;
+}
+.native #feed .by button,
+.native #feed .matchActions button {
+  font-size: 11px;
+  padding: 4px;
+}
+.native #feed .by b,
+.native #feed .by small {
+  letter-spacing: 0;
+  font-size: 12px;
+}
+.native #jump {
+  align-self: center;
+  font-size: 12px;
+  padding: 6px 12px;
+  margin-top: 4px;
+}
+.native
+  #chat:is(.concentrate, .paused)
+  :is(.delay, #lens, #pulse, #views, #smallLine),
+.native #chat.paused :is(#demoControls, #quick, #send, #notice) {
+  display: none;
+}
+.native #chat.paused #feed {
+  display: none;
+}
+.native #chat.paused::after {
+  content: "Chat hidden. Resume when you’re ready to see new posts.";
+  margin: auto;
+  color: #adc7c2;
+  text-align: center;
+  max-width: 230px;
+  padding: 20px;
+}
+.native #chat.concentrate #feed .matchActions {
+  display: none;
+}
+.native #quick {
+  padding: 7px 0;
+}
+.native #send input {
+  padding: 10px 12px;
+}
+.native #send button {
+  padding: 7px 16px;
+}
+.native :focus-visible {
+  outline: 2px solid #b7e6fe;
+  outline-offset: 2px;
+}
+@media (max-height: 560px) {
+  .native #chat {
+    padding-block: 5px;
+  }
+  .native #pulse {
+    margin-bottom: 1px;
+  }
+  .native #watchBar {
+    margin-block: 4px;
+  }
+}
