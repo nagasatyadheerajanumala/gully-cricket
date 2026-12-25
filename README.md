@@ -119,7 +119,7 @@ npx playwright install chromium
 npm run verify
 ```
 
-For a quick offline check, run `npm run test:unit` after installing dependencies. The full [verification workflow](.github/workflows/verify.yml) also exercises the unpacked extension, fan registration, room isolation, score integrity and contest deadlines. Permission errors are expected in tests that attempt forbidden writes. Set `GULLY_CAPTURE` to a directory to save panel screenshots during verification.
+For a quick offline check, run `npm run test:unit` after installing dependencies. The full [verification workflow template](tools/verify.yml) also exercises the unpacked extension, fan registration, room isolation, score integrity and contest deadlines. Permission errors are expected in tests that attempt forbidden writes. Set `GULLY_CAPTURE` to a directory to save panel screenshots during verification.
 
 The default build uses Firebase emulators. Never distribute preview. [Release configuration and security](SECURITY.md) explains how to build for your own project without publishing credentials or replacing the live Pages snapshot.
 

@@ -15,3 +15,5 @@ Keep platform access narrowly scoped. A player adapter should provide only a pla
 ## Propose changes
 
 Describe the fan problem, limits, impact on permissions, data provenance and any verification performed. For model changes include the evaluation procedure and examples of errors. For UI changes include a small-screen view with synthetic data. Never post live account details or private security reports in a public issue.
+
+To enable GitHub Actions on a fork, copy `tools/verify.yml` to `.github/workflows/verify.yml` with workflow write access. Run `npm run verify` locally for the same test suite.
