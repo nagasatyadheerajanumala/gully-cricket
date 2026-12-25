@@ -72,7 +72,7 @@ function setupLobby() {
   bar.setAttribute("aria-label", "Gully sections");
   const groups = [
     ["Watch", ["recent", "ticket", "join"]],
-    ["Analyst", ["historyLab", "studio"]],
+    ["Analyst", ["labLink", "historyLab", "studio"]],
     ["Fantasy", ["league", "liveClub"]],
     ["Profile", ["fanPanel"]],
   ];

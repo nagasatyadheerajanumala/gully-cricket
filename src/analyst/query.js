@@ -1,3 +1,4 @@
+import { forecastAnswer } from "./forecast.js";
 // Resolve named matchups and over numbers directly from the current innings.
 // A specific question with no visible evidence must never fall through to a different duel.
 const normalize = (text) =>
@@ -55,7 +56,7 @@ export function directAnswer(state, question) {
   const over = question.match(
     /\b(?:over\s+(\d{1,2})|(\d{1,2})(?:st|nd|rd|th)?\s+over)\b/i,
   );
-  if (!over) return null;
+  if (!over) return forecastAnswer(state,question);
   const number = Number(over[1] || over[2]);
   const complete = history.find((o) => o.over === number);
   if (!complete)

@@ -157,3 +157,25 @@ test("fan registration, persistent badges, draft isolation and logout", async (t
   await p.click("#logout");
   await p.getByText("Signed out", { exact: true }).waitFor();
 });
+test("Chase Lab starts at 15 overs and keeps scenarios separate from the replay", async (t) => {
+  const p = await launch(t);
+  await p.goto(new URL("lab.html", p.url()).href);
+  assert.equal(await p.innerText("#equation"), "30 needed off 30");
+  const base = await p.innerText("#chance");
+  await p.locator("#runs").press("ArrowRight");
+  assert.equal(await p.innerText("#chance"), base);
+  assert.match(await p.innerText("#scenario"), /23 off 24/);
+  await p.locator("#over").press("End");
+  assert.equal(await p.innerText("#chance"), "India win by 7 runs");
+  await p.locator("#over").press("Home");
+  assert.equal(await p.locator("#back").isDisabled(), true);
+  for (const width of [320, 1024]) {
+    await p.setViewportSize({ width, height: 720 });
+    assert.equal(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+      true,
+    );
+  }
+});

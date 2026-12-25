@@ -40,7 +40,7 @@ export function analyst(host, manual = false, fixture = dubai) {
  <div id="pairs" hidden><nav><select id="batter" aria-label="Batter"></select><select id="bowler" aria-label="Bowler"></select></nav></div>
  <div id="questions">
  <form><input maxlength="180" required aria-label="Cricket question" placeholder="How is Nissanka batting?"><button>Ask</button></form>
- <nav id="quick"><button>Chase plan</button><button>Last 12</button><button>Matchup</button><button>Tactical options</button></nav>
+ <nav id="quick"><button>Chase plan</button><button>Forecast</button><button>Last 12</button><button>Matchup</button><button>Tactical options</button></nav>
  <label><input type="checkbox" id="model"> Use on-device AI · may download a model</label>
  </div>
  <div id="preferences" hidden><nav><select aria-label="Supporting" id="team"><option value="">Both teams</option></select><select id="player" aria-label="Focus player"><option value="">Any player</option></select></nav>

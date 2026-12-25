@@ -29,7 +29,15 @@ if (production) {
   config = input;
 }
 const dir = production ? "dist" : "preview";
-const website = ["index.html", "style.css", "privacy.html", "48.png", "app.js"];
+const website = [
+  "lab.html",
+  "lab.js",
+  "index.html",
+  "style.css",
+  "privacy.html",
+  "48.png",
+  "app.js",
+];
 const files = [
   ...website,
   "16.png",
@@ -41,14 +49,14 @@ const files = [
 ];
 fs.mkdirSync(dir, { recursive: true });
 for (const name of files) {
-  if (name !== "app.js")
+  if (!["app.js", "lab.js"].includes(name))
     fs.copyFileSync(path.join("extension", name), path.join(dir, name));
 }
 require("esbuild").buildSync({
-  entryPoints: ["src/main.js"],
+  entryPoints: { app: "src/main.js", lab: "src/lab.js" },
   bundle: true,
   minify: true,
-  outfile: path.join(dir, "app.js"),
+  outdir: dir,
   define: { CONFIG: JSON.stringify(config), LOCAL: String(!production) },
 });
 if (production) {

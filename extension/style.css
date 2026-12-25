@@ -934,3 +934,6 @@ summary {
 #sport {
   margin-top: 10px;
 }
+#labLink{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;padding:12px;background:#173936;color:#c5f663;border:1px solid #427169;border-radius:12px;text-decoration:none;font-weight:800;margin-bottom:10px}
+#labLink span{font-size:12px;color:#e3f6f2}
+#labLink:hover{border-color:#c5f663}

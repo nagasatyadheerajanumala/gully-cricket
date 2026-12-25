@@ -2,7 +2,11 @@
 
 **Can you explain a chase without spoiling the next delivery?** Gully pairs a Chrome side panel with a cricket analyst, personal highlight recaps and fan chat.
 
-> Development branch · Tested locally with Chromium and Firebase emulators. The published site still runs an earlier version.
+[**Try Chase Lab**](https://nagasatyadheerajanumala.github.io/gully-cricket/lab.html) · [Open Gully](https://nagasatyadheerajanumala.github.io/gully-cricket/) · [Download Chrome extension](https://github.com/nagasatyadheerajanumala/gully-cricket/releases/latest/download/gully-cricket.zip) · [Model evaluation](CHASE.md)
+
+**30 off 30. Six wickets in hand.** Change the next over in the 2024 final, then advance the actual replay. A local logistic model trained on 184 earlier matches updates the chase estimate. On 31 later matches it scored 0.144 Brier versus 0.255 for a constant forecast. [See assumptions and limitations](CHASE.md).
+
+**Follow the engineering decisions** · [Replay state](src/analyst/engine.js) → [question routing](src/analyst/query.js) → [validated local AI selections](src/analyst/local.js) → [browser checks](tests/panel.test.cjs). The forecast runs without a language model or an account.
 
 <p>
   <img src="showcase/watch.png" width="30%" alt="Choose teams and delay in Watch">
